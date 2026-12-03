@@ -42,8 +42,8 @@ changes. See [CONTRIBUTING.md](CONTRIBUTING.md) for how to run it.
   output (`site/dist/`, not checked in).
 - **`agent/`** — the prompts and style guide the Claude Code commands follow
   when researching, drafting, and verifying entries.
-- **`.claude/commands/`** — the four Claude Code slash commands
-  (`/add-mission`, `/update-mission`, `/find-new-missions`,
+- **`.claude/commands/`** — the five Claude Code slash commands
+  (`/add-mission`, `/add-product`, `/update-mission`, `/find-new-missions`,
   `/refresh-stale`) that drive the research workflow.
 - **`.github/workflows/`** — CI that validates every pull request and, on
   merge to `main`, exports and publishes the site to GitHub Pages.

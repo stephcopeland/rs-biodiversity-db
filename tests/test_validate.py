@@ -111,6 +111,78 @@ def test_malformed_yaml_reports_clean_error_instead_of_crashing(
     assert filename in matching[0]
 
 
+def test_product_not_listed_in_its_source_missions_products_is_rejected(tmp_path):
+    """A product whose source_missions names a real mission, but that mission's
+    own products list doesn't name the product back, is a broken bidirectional
+    link (e.g. /add-product's step-5 linking was skipped or botched)."""
+    missions_dir = tmp_path / "missions"
+    products_dir = tmp_path / "products"
+    missions_dir.mkdir()
+    products_dir.mkdir()
+
+    mission_text = (FIXTURES / "valid" / "missions" / "test-sat.yaml").read_text()
+    mission_text = mission_text.replace("products:\n  - test-sat-product\n", "products: []\n")
+    (missions_dir / "test-sat.yaml").write_text(mission_text)
+    shutil.copy(
+        FIXTURES / "valid" / "products" / "test-sat-product.yaml",
+        products_dir / "test-sat-product.yaml",
+    )
+
+    errors = validate_all(missions_dir, products_dir, VOCAB, MISSION_SCHEMA, PRODUCT_SCHEMA)
+
+    assert errors != []
+    assert any(
+        "test-sat-product" in e and "test-sat" in e and "products" in e for e in errors
+    )
+
+
+def test_mission_not_listed_in_its_products_source_mission_is_rejected(tmp_path):
+    """The mirror of the test above, isolated to the other check: a mission's
+    'products' entry must itself be listed back in that product's
+    source_missions. This has to be built so the products-side check (tested
+    above) stays satisfied for every product, or it would pass for the wrong
+    reason — see the two mission entries' bookkeeping below."""
+    missions_dir = tmp_path / "missions"
+    products_dir = tmp_path / "products"
+    missions_dir.mkdir()
+    products_dir.mkdir()
+
+    # test-sat still claims test-sat-product as its own (unchanged) — this is
+    # the dangling claim the mission-side check must catch.
+    shutil.copy(FIXTURES / "valid" / "missions" / "test-sat.yaml", missions_dir)
+
+    # test-decom claims BOTH its own product and test-sat-product, so the
+    # products-side check (product -> its source_missions' products list)
+    # stays satisfied for test-sat-product once its source_missions points
+    # only at test-decom, not test-sat.
+    decom_text = (FIXTURES / "valid" / "missions" / "test-decom.yaml").read_text()
+    decom_text = decom_text.replace(
+        "products:\n  - test-decom-product\n",
+        "products:\n  - test-decom-product\n  - test-sat-product\n",
+    )
+    (missions_dir / "test-decom.yaml").write_text(decom_text)
+
+    shutil.copy(
+        FIXTURES / "valid" / "products" / "test-decom-product.yaml", products_dir
+    )
+    product_text = (FIXTURES / "valid" / "products" / "test-sat-product.yaml").read_text()
+    product_text = product_text.replace(
+        "source_missions:\n  - test-sat\n", "source_missions:\n  - test-decom\n"
+    )
+    (products_dir / "test-sat-product.yaml").write_text(product_text)
+
+    errors = validate_all(missions_dir, products_dir, VOCAB, MISSION_SCHEMA, PRODUCT_SCHEMA)
+
+    # The products-side check must NOT have fired for test-sat-product (its
+    # source_missions, test-decom, does list it back) — only the mission-side
+    # check, for test-sat's dangling 'products' entry, should fire.
+    assert errors != []
+    assert any(
+        "test-sat" in e and "test-sat-product" in e and "'products'" in e for e in errors
+    )
+    assert not any("lists mission" in e and "'source_missions'" in e for e in errors)
+
+
 def test_malformed_yaml_does_not_hide_other_files_errors(tmp_path):
     """A broken file is reported, and the remaining valid files are still checked."""
     missions_dir = tmp_path / "missions"

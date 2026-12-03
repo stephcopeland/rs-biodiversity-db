@@ -52,4 +52,9 @@ For each candidate, give: name, provider, one-line reason it's biodiversity-
 relevant, and the source(s) that support including it. Do not draft YAML,
 do not assign an `id`, and do not run any of the `gather`/`extract`/
 `translate`/`verify` pipeline beyond this research step — leave the user to
-pick candidates and run `/add-mission <name>` on each one they choose.
+pick candidates and run `/add-mission <name>` on each one they choose. For a
+candidate noted as "new product for existing mission `<id>`", tell the user
+to run `/add-product <name>` instead, since `/add-mission` only ever
+produces a new mission entry — `/add-product` covers both a derived or
+multi-source product and a new product of a mission that's already
+tracked.
