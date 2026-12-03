@@ -1,0 +1,137 @@
+# Controlled vocabulary for the remote-sensing-for-wildlife-biodiversity database.
+#
+# This file is the single source of truth for the allowed values of the
+# `wildlife_proxies`, `measurement_categories`, and `sensor_types` fields used
+# on mission (`data/missions/*.yaml`) and product (`data/products/*.yaml`)
+# entries. The JSON Schemas (schema/mission.schema.json,
+# schema/product.schema.json) reference these keys by name but do not hardcode
+# the list — the validator (scripts/validate.py or similar) checks entry
+# values against this file at run time, so this is the only place to add,
+# rename, or describe a term.
+#
+# Shape: each of the three top-level keys is a list of objects with:
+#   key:         snake_case identifier used in entry YAML files
+#   label:       short, plain-language display name (for filters, tables)
+#   description: one plain-language sentence aimed at an ecologist or wildlife
+#                biologist who is not a remote sensing specialist
+#
+# `wildlife_proxies` is fixed (7 items, from the design doc) — do not add,
+# remove, or rename entries here without updating the design doc.
+#
+# `measurement_categories` and `sensor_types` are starter lists and are
+# expected to grow as more missions and products are added.
+
+wildlife_proxies:
+  - key: habitat_structure
+    label: Habitat structure
+    description: How habitat is physically built — canopy height, vegetation layers, terrain shape, and other structural features that affect where animals can live, move, hide, and nest.
+
+  - key: vegetation_condition
+    label: Vegetation condition and productivity
+    description: How green, healthy, and productive plant life is over time, used as a proxy for food availability and habitat quality for herbivores and the animals that depend on them.
+
+  - key: land_cover_change
+    label: Land cover and change
+    description: What covers the land (forest, grassland, cropland, water, built-up area, etc.) and how that cover is changing, such as deforestation, conversion to agriculture, or regrowth.
+
+  - key: human_disturbance
+    label: Human disturbance
+    description: Signs of human activity and pressure on wildlife and habitat, such as night lights, roads, settlements, and fire, that can indicate encroachment, fragmentation, or direct threats.
+
+  - key: environmental_conditions
+    label: Environmental conditions
+    description: Physical conditions that shape where wildlife can live and what resources are available, including temperature, water presence and extent, snow cover, and soil moisture.
+
+  - key: connectivity
+    label: Connectivity and fragmentation
+    description: How connected or broken up habitat patches are across a landscape, which affects whether animals can move, disperse, and find mates between suitable areas.
+
+  - key: direct_detection
+    label: Direct detection
+    description: Data that can be used to directly count or detect individual animals or groups, rather than inferring their presence from habitat or environmental conditions.
+
+measurement_categories:
+  - key: vegetation_greenness
+    label: Vegetation greenness
+    description: How green and photosynthetically active plants are, commonly summarized as a vegetation index — higher values generally mean more vigorous plant growth.
+
+  - key: canopy_structure
+    label: Canopy structure
+    description: The height, density, and layering of tree and shrub canopies, which shapes nesting sites, shelter, and the vertical space animals can use.
+
+  - key: surface_temperature
+    label: Surface temperature
+    description: The temperature of the land or water surface, useful for tracking heat stress, drought, and microclimates that affect where animals can be active.
+
+  - key: water_extent
+    label: Water extent
+    description: Where surface water is present and how its area changes over time, such as rivers, lakes, floodplains, and wetlands that wildlife depend on for drinking, breeding, or habitat.
+
+  - key: snow_cover
+    label: Snow cover
+    description: Where and how long snow covers the ground, which affects animal movement, foraging access, and seasonal habitat use.
+
+  - key: soil_moisture
+    label: Soil moisture
+    description: How much water is held in the upper soil layer, an indicator of drought conditions and habitat suitability for plants and the animals that rely on them.
+
+  - key: fire_burned_area
+    label: Fire and burned area
+    description: Where fires have occurred and how much area they burned, used to track habitat loss, regrowth, and fire-driven changes to vegetation structure.
+
+  - key: night_lights
+    label: Night lights
+    description: Artificial light visible at night, used as an indicator of human settlement, infrastructure growth, and encroachment into wildlife habitat.
+
+  - key: land_cover
+    label: Land cover
+    description: A classification of what covers the land surface at a point in time — such as forest, grassland, cropland, wetland, or urban area.
+
+  - key: elevation_terrain
+    label: Elevation and terrain
+    description: The height and shape of the land surface, including slope and ruggedness, which influence habitat types, drainage, and animal movement corridors.
+
+  - key: sea_surface_temperature
+    label: Sea surface temperature
+    description: The temperature of the ocean's surface layer, which drives marine productivity and species distributions, and can signal events like marine heatwaves.
+
+  - key: ocean_color
+    label: Ocean color
+    description: The color of the ocean surface as seen from above, used to estimate phytoplankton and other productivity that underpins marine food webs.
+
+  - key: sea_ice
+    label: Sea ice
+    description: The extent and concentration of floating ice on the ocean surface, critical habitat and movement surface for ice-dependent marine mammals and seabirds.
+
+  - key: land_surface_moisture
+    label: Surface wetness
+    description: How wet the land surface appears overall (beyond just soil moisture or open water), useful for mapping wetlands, flooding, and seasonal inundation that matter to water birds and amphibians.
+
+sensor_types:
+  - key: multispectral
+    label: Multispectral
+    description: A camera-like sensor that records a handful of separate color bands, including ones humans can't see like near-infrared, which is enough to tell vegetation, water, and bare ground apart.
+
+  - key: hyperspectral
+    label: Hyperspectral
+    description: A sensor that records hundreds of narrow color bands instead of a handful, giving much finer detail on plant chemistry and species-level differences than multispectral sensors.
+
+  - key: thermal
+    label: Thermal
+    description: A sensor that measures heat given off by the land or water surface rather than reflected light, useful for surface temperature and sometimes for spotting warm-bodied animals at night.
+
+  - key: radar
+    label: Radar
+    description: A sensor that sends out its own radio-wave pulses and measures what bounces back, so it can see through clouds and darkness and is sensitive to surface roughness, moisture, and structure.
+
+  - key: lidar
+    label: Lidar
+    description: A sensor that fires laser pulses at the ground and times their return to measure height very precisely, commonly used to map canopy height, terrain, and vegetation structure in 3D.
+
+  - key: rgb_camera
+    label: Ordinary (RGB) camera
+    description: A standard color camera that records the same red, green, and blue light the human eye sees, often used on drones for high-detail imagery of habitat or individual animals.
+
+  - key: passive_microwave
+    label: Passive microwave
+    description: A sensor that detects natural microwave energy coming from the Earth's surface (not sunlight or its own pulses), used mainly for soil moisture, sea ice, and snow because it can sense through clouds.
