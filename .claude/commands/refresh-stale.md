@@ -28,16 +28,31 @@ or none.
 
 For each mission id the user confirms, run exactly the steps
 `.claude/commands/update-mission.md` describes against that id, in order:
-re-gather with `agent/prompts/gather.md`; re-draft the entry yourself
-(following `agent/prompts/extract.md`'s mapping rules) to update
-`status`/`products`/levels/`access` and re-translate any changed free-text
-field per `agent/style-guide.md` where the refreshed facts confirm a
-change; only then re-verify with `agent/prompts/verify.md`, which never
-edits field values itself — it only flags anything the sources no longer
-support; bump `last_verified` and `verified_by`; and run
-`python scripts/validate.py` until it passes clean, stopping to report to
-the user instead of opening a PR if an error can't be resolved without
-fabricating data.
+
+1. Re-gather with `agent/prompts/gather.md`.
+2. Re-draft the entry yourself (following `agent/prompts/extract.md`'s
+   mapping rules) to update `status`/`products`/levels/`access`, and
+   re-translate any changed free-text field per `agent/style-guide.md`
+   where the refreshed facts confirm a change.
+3. Only then re-verify — **in a fresh subagent, not in this conversation**.
+   Use your subagent-dispatch tool to launch a new agent per re-drafted
+   entry, giving it **only** that entry's re-drafted YAML (including its
+   `sources` list) and an instruction to follow `agent/prompts/verify.md`,
+   exactly as `update-mission.md` step 4 describes. Do not pass it the
+   re-gather notes, the old version of the entry, or your own reading of
+   the sources. The verify subagent never edits field values; it only flags
+   anything the sources no longer support. Keep each subagent's
+   flagged-fields list verbatim for the PR. If you have no way to launch a
+   separate agent, do not run `verify.md` yourself here; stop and tell the
+   user.
+4. Apply the review-status policy from `update-mission.md` step 5: once the
+   verify subagent has returned, set `review_status: agent-verified` on the
+   entry even if fields were flagged (flags never block the PR; they are
+   listed prominently in it instead), and bump `last_verified` and
+   `verified_by`.
+5. Run `python scripts/validate.py` until it passes clean, stopping to
+   report to the user instead of opening a PR if an error can't be resolved
+   without fabricating data.
 
 If a confirmed stale item is a product rather than a mission, refresh it the
 same way but scoped to that product file and its parent mission's linked
@@ -59,6 +74,10 @@ git push -u origin refresh-stale/<id-or-batch-name>
 gh pr create --title "Refresh stale entries" --body "<diff summary>"
 ```
 
-The PR body must list, per refreshed id: what changed and why (citing the
-source), the updated `last_verified` date, and any fields flagged for human
-attention during re-verification.
+The PR body must start with a prominent **"Flagged for human review"**
+section listing, per refreshed id, every field the verify subagent flagged
+(field path, what was claimed, what verify found, why it was flagged) — or
+"No flags — all cited facts confirmed against their sources." for an id with
+none. It must then list, per refreshed id: what changed and why (citing the
+source), the updated `last_verified` date, and the `review_status` change
+if any.

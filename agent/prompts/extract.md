@@ -43,9 +43,8 @@ documented use), `cost_tier` (`free_open`, `free_registration`,
 ids, if known — leave empty if none exist yet), `sources` (array of
 `{id, url, title, accessed}` — one entry per source used, carried over
 directly from the gather step's citations), `last_verified` (today's date),
-`verified_by` (the agent/runner identity), `review_status` (always
-`agent-verified` at this stage — human review happens later), and `notes`
-(optional).
+`verified_by` (the agent/runner identity), and `notes` (optional). Do
+**not** set `review_status` — see "Review status" below.
 
 ### Product fields (`schema/product.schema.json`)
 
@@ -62,7 +61,8 @@ number or `null`; `tier` is one of `sub_meter`, `meter_to_ten`,
 (`{value_days, plain_text}` — `value_days` is a number or `null`), `coverage`
 (`{type, regions}`), `ready_to_use` (boolean — true only if the data can be
 used directly without further processing, e.g. an analysis-ready composite),
-`access`, `sources`, `last_verified`, `verified_by`, `review_status`.
+`access`, `sources`, `last_verified`, `verified_by`. Do **not** set
+`review_status` — see "Review status" below.
 
 ### Controlled vocabulary (`schema/vocab.yaml`)
 
@@ -85,6 +85,18 @@ if no processing-level concept applies (e.g. for some combined/derived
 map products). Always also record the provider's own original label
 verbatim in `provider_level_label`.
 
+### Review status
+
+Leave `review_status` out of your draft entirely. The schema value
+`agent-verified` means "the independent verifier subagent has checked this
+entry", and that has not happened yet at the extract stage. The calling
+command (`/add-mission`, `/update-mission`, `/refresh-stale`) sets
+`review_status: agent-verified` only after a fresh verify subagent running
+`verify.md` has returned. Per those commands' review-status policy, an entry
+whose verification produced flagged fields still gets `agent-verified`; the
+flags do not block the PR but must be listed prominently in the PR
+description for the human reviewer.
+
 ## Handling missing information
 
 If the gathered facts don't support a required field, do not guess or infer
@@ -99,6 +111,7 @@ or date that isn't backed by a cited source.
 
 A draft YAML file matching the shape of `schema/mission.schema.json` or
 `schema/product.schema.json` (whichever applies), with every field the
-schema requires present — populated from sourced facts, or explicitly marked
-`"unknown"`/`null` where no source supports it. Pass this draft YAML to
-`translate.md`.
+schema requires present except `review_status` (which the calling command
+sets after independent verification) — populated from sourced facts, or
+explicitly marked `"unknown"`/`null` where no source supports it. Pass this
+draft YAML to `translate.md`.
