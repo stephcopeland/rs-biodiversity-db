@@ -98,7 +98,7 @@ rs-biodiversity-db/
 - [ ] **Step 2: Write `LICENSE`** (standard MIT text, copyright holder = repo owner) and `DATA_LICENSE` (standard CC-BY 4.0 text/link) at repo root.
 - [ ] **Step 3: Write `requirements.txt`** listing the five packages above.
 - [ ] **Step 4: Write `.gitignore`** excluding `site/dist/`, `exports/`, `__pycache__/`, `*.pyc`, `.venv/`, `.DS_Store`.
-- [ ] **Step 5: Write stub `README.md`** with a one-paragraph project description (from the design doc's Context) and a "Status: under construction" note — full README content comes in Task 12.
+- [ ] **Step 5: Write stub `README.md`** with a one-paragraph project description (from the design doc's Context) and a "Status: under construction" note — full README content comes in Task 11.
 - [ ] **Step 6: Verify** — run `python3 -m venv .venv && .venv/bin/pip install -r requirements.txt` and confirm it completes with no errors.
 - [ ] **Step 7: Commit**
 
