@@ -93,24 +93,54 @@ a sensor "could" be used that way.
   product measures physical structure such as canopy height, vegetation
   layering, terrain shape, or 3D vegetation density (e.g. lidar canopy height
   models, structural radar products).
+  - Jargon: "Derives canopy height models from photon-counting lidar
+    waveforms."
+  - Plain: "Measures how tall and layered the vegetation is — tells you
+    whether a site has the structure a canopy-dwelling or understory species
+    needs."
 - **`vegetation_condition`** — qualifies if the source shows it tracks
   plant greenness, health, or productivity over time (e.g. a vegetation
   index, chlorophyll content, or biomass product used as a food-availability
   proxy).
+  - Jargon: "Provides a normalized difference vegetation index (NDVI) time
+    series."
+  - Plain: "Tracks how green and productive plants are over time — a stand-in
+    for how much food is available to herbivores."
 - **`land_cover_change`** — qualifies if the source shows it classifies land
   cover types or detects change in cover over time (e.g. deforestation
   alerts, cropland conversion maps, regrowth tracking).
+  - Jargon: "Performs supervised land cover classification and change
+    detection between epochs."
+  - Plain: "Maps what covers the ground (forest, cropland, water, etc.) and
+    flags where that cover has changed, like forest cleared for farmland."
 - **`human_disturbance`** — qualifies if the source shows it detects signs
   of human activity or pressure, such as night lights, roads, settlements,
   or active fire, that indicate encroachment or direct threat to wildlife.
+  - Jargon: "Captures nighttime radiance anomalies and active-fire hotspots."
+  - Plain: "Spots signs of people nearby at night (lights) or fires burning —
+    early warning signs of encroachment into wildlife habitat."
 - **`environmental_conditions`** — qualifies if the source shows it measures
   a physical condition shaping habitat suitability, such as temperature,
   surface water presence, snow cover, or soil moisture.
+  - Jargon: "Retrieves land surface temperature (LST) and surface soil
+    moisture from passive microwave brightness temperatures."
+  - Plain: "Measures how hot the ground is and how wet the soil is — physical
+    conditions that determine where animals can find water, shade, or
+    forage."
 - **`connectivity`** — qualifies if the source shows it is used to assess
   how connected or fragmented habitat patches are across a landscape (e.g.
   corridor mapping, fragmentation metrics derived from land cover or
   structure data).
+  - Jargon: "Supports landscape fragmentation metrics and least-cost corridor
+    modeling."
+  - Plain: "Shows whether patches of good habitat are linked up or cut off
+    from each other — tells you whether animals can actually move between
+    them."
 - **`direct_detection`** — qualifies if the source shows the sensor or
   product can directly identify individual animals or groups (e.g.
   very-high-resolution imagery used to count large animals, thermal imagery
   used to spot warm bodies), not just infer presence from habitat.
+  - Jargon: "Sub-meter panchromatic imagery enables object-based detection of
+    large fauna."
+  - Plain: "Fine enough detail to spot and count individual animals in the
+    image itself, not just guess they're probably there from the habitat."
