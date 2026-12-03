@@ -63,6 +63,17 @@ python scripts/export.py --out-dir exports        # writes exports/*.csv and .xl
 python scripts/build_site.py --out-dir site/dist   # writes the static site
 ```
 
+To look at the built site, serve the `site/dist` directory with a local web
+server rather than double-clicking `site/dist/index.html`:
+
+```bash
+python -m http.server --directory site/dist   # then open http://localhost:8000
+```
+
+Opening `index.html` directly from disk (a `file://` address) does not work:
+browsers block the page from loading its `data.json` that way, so the table
+would stay empty (the page shows an error message explaining this).
+
 Neither of these is required before opening a PR — they're just useful if
 you want to see what your change will look like once published.
 
@@ -82,8 +93,9 @@ This runs a four-step research pipeline (`agent/prompts/gather.md` →
 `extract.md` → `translate.md` → `verify.md`): it researches the source and
 collects cited facts, maps them onto the mission or product schema using the
 controlled vocabulary, rewrites the free-text fields into plain language,
-and then independently re-checks every cited claim and flags anything it
-can't confirm. It then writes `data/missions/<id>.yaml` (and
+and then hands the draft to a separate, fresh verifier subagent (one that
+never saw the research conversation) which re-checks every cited claim and
+flags anything it can't confirm. It then writes `data/missions/<id>.yaml` (and
 `data/products/<id>.yaml` for any product entries that come with it) and
 runs `python scripts/validate.py` itself, fixing anything it can and
 re-running until it passes clean.
@@ -97,7 +109,10 @@ fact yourself or decide the field should stay `"unknown"`/`null`.
 Once validation passes, it opens a pull request for you (`git checkout -b
 add-mission/<id>`, commit, push, `gh pr create`). The PR body summarizes
 what was added and lists every field the verify step flagged for your
-attention — or says explicitly that nothing was flagged.
+attention — or says explicitly that nothing was flagged. Entries are marked
+`review_status: agent-verified` once the verifier subagent has checked them;
+flagged fields don't block the PR, but they are listed prominently in it for
+you to resolve.
 
 ## 4. Refreshing an existing entry: `/update-mission`
 

@@ -30,4 +30,4 @@ When extracting a product's processing level, look up its provider-given label h
 | Drone orthomosaic | L3 |
 | No processing-level concept applies ("not applicable") | NA |
 
-**Example:** a product labeled by its provider as "Sentinel-2 Level-2A" should be recorded with `provider_level: "Level-2A"` and `normalized_level: "L2"`, since ESA's L2A (surface reflectance, still in the sensor's native tiling) corresponds to NASA's L2 definition above.
+**Example:** a product labeled by its provider as "Sentinel-2 Level-2A" should be recorded with `provider_level_label: "Level-2A"` and `normalized_level: "L2"`, since ESA's L2A (surface reflectance, still in the sensor's native tiling) corresponds to NASA's L2 definition above.
