@@ -1,0 +1,38 @@
+id: test-decom-product
+name: Test Decommissioned Product
+source_missions:
+  - test-decom
+producer: Test Space Agency
+summary: A test derived product from the test decommissioned mission.
+provider_level_label: Level 3
+normalized_level: L3
+status: released
+status_date: "2001-01-01"
+formats:
+  - GeoTIFF
+wildlife_proxies:
+  - land_cover_change
+resolution:
+  value_m: 30
+  tier: ten_to_hundred
+  plain_text: About 30 meters per pixel.
+revisit:
+  value_days: 16
+  plain_text: About every 16 days.
+coverage:
+  type: global
+  regions:
+    - global
+ready_to_use: true
+access:
+  - portal: Test Portal
+    url: https://example.org/test-decom-product
+    method: web_download
+sources:
+  - id: src-1
+    url: https://example.org/test-decom-product/source
+    title: Test Decommissioned Product Overview
+    accessed: "2026-01-01"
+last_verified: "2026-01-01"
+verified_by: test-suite
+review_status: agent-verified

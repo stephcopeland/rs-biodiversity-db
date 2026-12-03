@@ -1,0 +1,38 @@
+id: decommissioned-no-end-date
+name: Test Decommissioned Mission
+providers:
+  - name: Test Space Agency
+    type: space_agency
+    country: USA
+platform_type: satellite
+status: decommissioned
+start_date: "2000-01-01"
+end_date: null
+date_confidence: confirmed
+coverage:
+  type: global
+  description: Global coverage every few days.
+  regions:
+    - global
+environment:
+  - land
+summary: A test decommissioned mission used for fixture purposes.
+sensor_types:
+  - radar
+measurement_categories:
+  - land_cover
+wildlife_proxies:
+  - land_cover_change
+cost_tier: free_open
+access:
+  - portal: Test Portal
+    url: https://example.org/test-decom
+    method: web_download
+sources:
+  - id: src-1
+    url: https://example.org/test-decom/source
+    title: Test Decommissioned Mission Overview
+    accessed: "2026-01-01"
+last_verified: "2026-01-01"
+verified_by: test-suite
+review_status: agent-verified

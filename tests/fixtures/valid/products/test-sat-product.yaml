@@ -1,0 +1,38 @@
+id: test-sat-product
+name: Test Satellite Product
+source_missions:
+  - test-sat
+producer: Test Space Agency
+summary: A test derived product from the test satellite mission.
+provider_level_label: Level 2
+normalized_level: L2
+status: released
+status_date: "2016-01-01"
+formats:
+  - GeoTIFF
+wildlife_proxies:
+  - vegetation_condition
+resolution:
+  value_m: 250
+  tier: hundred_to_km
+  plain_text: About 250 meters per pixel.
+revisit:
+  value_days: 1
+  plain_text: Roughly daily revisit.
+coverage:
+  type: global
+  regions:
+    - global
+ready_to_use: true
+access:
+  - portal: Test Portal
+    url: https://example.org/test-sat-product
+    method: web_download
+sources:
+  - id: src-1
+    url: https://example.org/test-sat-product/source
+    title: Test Satellite Product Overview
+    accessed: "2026-01-01"
+last_verified: "2026-01-01"
+verified_by: test-suite
+review_status: agent-verified
