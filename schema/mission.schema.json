@@ -1,0 +1,247 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://example.org/schema/mission.schema.json",
+  "title": "Mission",
+  "description": "Schema for a single remote-sensing mission entry (data/missions/*.yaml). The sensor_types, measurement_categories, and wildlife_proxies fields are only type/shape checked here; their values are validated against the growable schema/vocab.yaml by the Python validator (Task 5), not by this schema.",
+  "type": "object",
+  "required": [
+    "id",
+    "name",
+    "providers",
+    "platform_type",
+    "status",
+    "start_date",
+    "coverage",
+    "environment",
+    "summary",
+    "sensor_types",
+    "measurement_categories",
+    "wildlife_proxies",
+    "cost_tier",
+    "access",
+    "sources",
+    "last_verified",
+    "verified_by",
+    "review_status"
+  ],
+  "properties": {
+    "id": {
+      "type": "string",
+      "pattern": "^[a-z0-9-]+$"
+    },
+    "name": {
+      "type": "string"
+    },
+    "aliases": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "providers": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "required": ["name", "type", "country"],
+        "properties": {
+          "name": {
+            "type": "string"
+          },
+          "type": {
+            "type": "string",
+            "enum": ["space_agency", "commercial", "ngo", "academic", "government"]
+          },
+          "country": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "platform_type": {
+      "type": "string",
+      "enum": ["satellite", "constellation", "airborne", "drone"]
+    },
+    "status": {
+      "type": "string",
+      "enum": ["planned", "operational", "degraded", "decommissioned"]
+    },
+    "start_date": {
+      "type": "string"
+    },
+    "end_date": {
+      "type": ["string", "null"]
+    },
+    "date_confidence": {
+      "type": "string",
+      "enum": ["confirmed", "estimated"]
+    },
+    "coverage": {
+      "type": "object",
+      "required": ["type", "description", "regions"],
+      "properties": {
+        "type": {
+          "type": "string",
+          "enum": ["global", "regional", "tasking", "campaign"]
+        },
+        "description": {
+          "type": "string"
+        },
+        "regions": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "environment": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "string",
+        "enum": ["land", "freshwater", "marine"]
+      }
+    },
+    "summary": {
+      "type": "string"
+    },
+    "sensor_types": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "string"
+      }
+    },
+    "measurement_categories": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "string"
+      }
+    },
+    "wildlife_proxies": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "string"
+      }
+    },
+    "example_uses": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["description", "citation"],
+        "properties": {
+          "description": {
+            "type": "string"
+          },
+          "citation": {
+            "type": ["string", "null"]
+          },
+          "source_id": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "cost_tier": {
+      "type": "string",
+      "enum": ["free_open", "free_registration", "research_access", "commercial"]
+    },
+    "access": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "required": ["portal", "url", "method"],
+        "properties": {
+          "portal": {
+            "type": "string"
+          },
+          "url": {
+            "type": "string"
+          },
+          "method": {
+            "type": "string",
+            "enum": ["web_download", "api", "gee", "planetary_computer", "cloud_bucket", "other"]
+          }
+        }
+      }
+    },
+    "products": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "sources": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "required": ["id", "url", "title", "accessed"],
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "url": {
+            "type": "string"
+          },
+          "title": {
+            "type": "string"
+          },
+          "accessed": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "last_verified": {
+      "type": "string"
+    },
+    "verified_by": {
+      "type": "string"
+    },
+    "review_status": {
+      "type": "string",
+      "enum": ["agent-verified", "human-reviewed", "human-fact-checked"]
+    },
+    "notes": {
+      "type": ["string", "null"]
+    }
+  },
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "status": {
+            "const": "planned"
+          }
+        },
+        "required": ["status"]
+      },
+      "then": {
+        "required": ["date_confidence"]
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "status": {
+            "const": "decommissioned"
+          }
+        },
+        "required": ["status"]
+      },
+      "then": {
+        "required": ["end_date"],
+        "properties": {
+          "end_date": {
+            "type": "string"
+          }
+        }
+      }
+    }
+  ]
+}
