@@ -12,7 +12,7 @@ checks its work.
 
 - **Python 3.11+**
 - **[Claude Code](https://docs.claude.com/en/docs/claude-code)**, to run the
-  `/add-mission`, `/update-mission`, `/find-new-missions`, and
+  `/add-mission`, `/add-product`, `/update-mission`, `/find-new-missions`, and
   `/refresh-stale` commands described below.
 - **[GitHub CLI (`gh`)](https://cli.github.com/)**, installed and
   authenticated (`gh auth login`). The commands use `gh pr create` to open
@@ -114,7 +114,39 @@ attention — or says explicitly that nothing was flagged. Entries are marked
 flagged fields don't block the PR, but they are listed prominently in it for
 you to resolve.
 
-## 4. Refreshing an existing entry: `/update-mission`
+## 4. Adding a derived or multi-source product: `/add-product`
+
+`/add-mission` always produces a mission entry (plus any of that mission's
+own products). Some of the most-used products, though, aren't any single
+mission's own output — they're built from several missions, or by a third
+party. Examples: Hansen Global Forest Change, ESA WorldCover, Harmonized
+Landsat Sentinel-2 (HLS), or a GEDI+Landsat canopy height map. For one of
+these, run:
+
+```
+/add-product <name or URL>
+```
+
+for example `/add-product Hansen Global Forest Change`. This runs the same
+four-step pipeline as `/add-mission` (gather → extract → translate → a
+separate, fresh verifier subagent), but only ever produces a product entry —
+never a new mission entry.
+
+Every product has to derive from mission(s) already in the database: the
+command checks each id in the draft's `source_missions` against
+`data/missions/`, and if one is missing, it stops and tells you to run
+`/add-mission <name>` for that mission first rather than inventing one or
+silently dropping it. Once the product entry passes validation, the command
+also edits every one of its source missions' `data/missions/<id>.yaml` files
+to add the new product's id to that mission's `products` list — this is a
+small, reviewable addition to an existing file, not a rewrite of it — so the
+link between a mission and its products stays bidirectional both ways.
+
+The PR it opens includes both the new product file and every mission file it
+edited, with the same flagged-fields and `review_status: agent-verified`
+reporting as `/add-mission`.
+
+## 5. Refreshing an existing entry: `/update-mission`
 
 ```
 /update-mission <mission-id>
@@ -134,7 +166,7 @@ It then opens a PR with a diff summary: which fields changed and why, citing
 the source for each change, plus anything flagged for your attention. If
 nothing but `last_verified` changed, the PR says so.
 
-## 5. Finding new candidates: `/find-new-missions`
+## 6. Finding new candidates: `/find-new-missions`
 
 ```
 /find-new-missions
@@ -149,9 +181,11 @@ missions/products not already in `data/missions/`, and reports a list of
 candidates with provider, a one-line reason each is relevant, and sources —
 directly in the conversation. **It never writes files, runs
 `scripts/validate.py`, or opens a PR.** Review the list and run
-`/add-mission <name>` yourself on whichever candidates you want added.
+`/add-mission <name>` yourself on whichever candidates you want added — or,
+for a candidate flagged as "new product for existing mission", run
+`/add-product <name>` instead.
 
-## 6. Keeping the database current: `/refresh-stale`
+## 7. Keeping the database current: `/refresh-stale`
 
 ```
 /refresh-stale
