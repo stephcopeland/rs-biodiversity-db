@@ -1,0 +1,74 @@
+id: gedi-l4a-biomass-density
+name: GEDI L4A Footprint Level Aboveground Biomass Density
+source_missions:
+  - gedi
+producer: NASA ORNL DAAC (GEDI mission, University of Maryland / NASA Goddard)
+summary: >-
+  Estimates how much living plant material (biomass) sits above ground at
+  each sampled spot in a forest, reported in metric tons per hectare, along
+  with an estimate of how uncertain each value is. It's built by relating
+  the forest-structure measurements from the canopy-height product to
+  on-the-ground biomass measurements collected by field researchers, so it
+  turns structure measurements into a biomass number without a separate
+  biomass-measuring instrument. Like the structure products it's based on,
+  it reports one value per laser footprint rather than a continuous map, so
+  it still needs to be filtered for quality and combined across footprints
+  (or with other spatial data) to produce a wall-to-wall biomass map.
+provider_level_label: "Level 4A (GEDI04_A)"
+normalized_level: L4
+status: released
+status_date: "2026-09-02"
+formats:
+  - HDF5
+wildlife_proxies:
+  - habitat_structure
+resolution:
+  value_m: 25
+  tier: ten_to_hundred
+  plain_text: >-
+    Each biomass estimate covers a roughly 25 m circle on the ground, about
+    the size of a baseball infield. That's detailed enough for one patch of
+    forest, but footprints are spaced roughly 60 m apart along each ground
+    track, so this is a sample of spots rather than full coverage of every
+    hectare — you'd need many footprints, or a combined map product, to
+    cover a whole landscape.
+revisit:
+  value_days: null
+  plain_text: >-
+    Each footprint is essentially a one-time estimate rather than part of a
+    repeating time series — GEDI's ground tracks shift between orbits, so
+    there's no fixed schedule for resampling the same spot. A denser sample
+    of estimates for an area builds up over the life of the mission as
+    different tracks cross it, rather than on a predictable "new data every
+    N days" basis.
+coverage:
+  type: global
+  regions:
+    - land areas between approximately 51.6°N and 51.6°S
+ready_to_use: false
+access:
+  - portal: ORNL DAAC (GEDI04_A, Version 3)
+    url: https://daac.ornl.gov/GEDI/guides/GEDI_L4A_AGB_Density_V3.html
+    method: web_download
+  - portal: Google Earth Engine (LARSE/GEDI/GEDI04_A_002)
+    url: https://developers.google.com/earth-engine/datasets/catalog/LARSE_GEDI_GEDI04_A_002
+    method: gee
+sources:
+  - id: src-ornl-l4a
+    url: https://daac.ornl.gov/GEDI/guides/GEDI_L4A_AGB_Density_V3.html
+    title: "GEDI L4A Footprint Level Aboveground Biomass Density, Version 3"
+    accessed: "2026-12-03"
+  - id: src-gee-l4a
+    url: https://developers.google.com/earth-engine/datasets/catalog/LARSE_GEDI_GEDI04_A_002
+    title: "GEDI L4A Aboveground Biomass Density, Version 2.1 | Earth Engine Data Catalog"
+    accessed: "2026-12-03"
+last_verified: "2026-12-03"
+verified_by: claude-code-add-mission-pilot
+review_status: agent-verified
+notes: >-
+  The Google Earth Engine catalog entry linked above (LARSE/GEDI/GEDI04_A_002)
+  still describes itself as "Version 2.1" and covers 2019-04-18 to
+  2024-11-28, while the ORNL DAAC source describes the current official
+  release as Version 3 with data through 2026. The GEE mirror may lag the
+  authoritative ORNL DAAC release; a human reviewer may want to confirm
+  whether GEE has since updated to V3 before relying on it for current data.

@@ -1,0 +1,71 @@
+id: gedi-l2a-canopy-height
+name: GEDI L2A Elevation and Height Metrics (canopy height)
+source_missions:
+  - gedi
+producer: NASA LP DAAC (GEDI mission, University of Maryland / NASA Goddard)
+summary: >-
+  Gives the height of the forest canopy and the shape of the ground beneath
+  it, at thousands of individual sampling spots across a forest rather than
+  as a continuous map. Each spot ("footprint") comes from a single laser
+  pulse and reports how tall the canopy is there, along with several other
+  height measurements that describe how the forest's vertical structure
+  looks from top to bottom. Useful for understanding canopy height and
+  structure at specific locations, but it needs to be filtered for data
+  quality and combined across many footprints (or with other map-based
+  data) before it becomes a continuous habitat-structure map.
+provider_level_label: "Level 2A (GEDI02_A)"
+normalized_level: L2
+status: released
+status_date: "2025-07-10"
+formats:
+  - HDF5
+wildlife_proxies:
+  - habitat_structure
+resolution:
+  value_m: 25
+  tier: ten_to_hundred
+  plain_text: >-
+    Each laser measurement ("footprint") covers a roughly 25 m circle on the
+    ground, a bit smaller than a soccer field's penalty box. That's fine
+    detail for measuring one patch of canopy, but the footprints are spaced
+    about 60 m apart along each ground track rather than forming a solid
+    wall-to-wall image, so there are gaps between sampled spots rather than
+    full coverage of every hectare.
+revisit:
+  value_days: null
+  plain_text: >-
+    This isn't a regular revisit instrument like an orbiting camera —
+    GEDI's ground tracks shift from orbit to orbit, so the same exact spot
+    on the ground is unlikely to be resampled on any fixed schedule. Over
+    months to years, enough different tracks cross a given area to build up
+    a usable sample of footprints there, but there's no fixed "new image
+    every N days" guarantee the way there is for a regularly repeating
+    satellite.
+coverage:
+  type: global
+  regions:
+    - land areas between approximately 51.6°N and 51.6°S
+ready_to_use: false
+access:
+  - portal: NASA Earthdata / LP DAAC (GEDI02_A V002)
+    url: https://www.earthdata.nasa.gov/data/catalog/lpcloud-gedi02-a-002
+    method: web_download
+  - portal: Google Earth Engine (LARSE/GEDI/GEDI02_A_002)
+    url: https://developers.google.com/earth-engine/datasets/catalog/LARSE_GEDI_GEDI02_A_002
+    method: gee
+sources:
+  - id: src-lpdaac-l2a
+    url: https://www.earthdata.nasa.gov/data/catalog/lpcloud-gedi02-a-002
+    title: "GEDI L2A Elevation and Height Metrics Data Global Footprint Level V002 | NASA Earthdata"
+    accessed: "2026-12-03"
+  - id: src-gee-l2a
+    url: https://developers.google.com/earth-engine/datasets/catalog/LARSE_GEDI_GEDI02_A_002
+    title: "GEDI L2A Vector Canopy Top Height (Version 2) | Earth Engine Data Catalog"
+    accessed: "2026-12-03"
+  - id: src-vogeler-2023
+    url: https://doi.org/10.3389/frsen.2023.1196554
+    title: "Evaluating GEDI data fusions for continuous characterizations of forest wildlife habitat"
+    accessed: "2026-12-03"
+last_verified: "2026-12-03"
+verified_by: claude-code-add-mission-pilot
+review_status: agent-verified

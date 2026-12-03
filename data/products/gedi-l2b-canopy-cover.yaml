@@ -1,0 +1,63 @@
+id: gedi-l2b-canopy-cover
+name: GEDI L2B Canopy Cover and Vertical Profile Metrics
+source_missions:
+  - gedi
+producer: NASA LP DAAC (GEDI mission, University of Maryland / NASA Goddard)
+summary: >-
+  Describes how much of the ground is covered by canopy at each sampled
+  spot, and how the vegetation is layered from the ground up to the
+  treetops — for example whether a site has a dense understory as well as
+  a tall canopy, or just a single thin layer of cover. Like the related
+  canopy-height product, it reports one measurement per laser footprint
+  rather than a continuous map, so it needs to be filtered for data quality
+  and aggregated across many footprints before it becomes a wall-to-wall
+  structure map.
+provider_level_label: "Level 2B (GEDI02_B)"
+normalized_level: L2
+status: released
+status_date: "2025-07-10"
+formats:
+  - HDF5
+wildlife_proxies:
+  - habitat_structure
+resolution:
+  value_m: 25
+  tier: ten_to_hundred
+  plain_text: >-
+    Each measurement covers a roughly 25 m circle on the ground. That's
+    enough detail to characterize the vegetation layering of one patch of
+    forest, but footprints are spaced about 60 m apart along each ground
+    track, so the product samples points across the landscape rather than
+    covering every hectare continuously.
+revisit:
+  value_days: null
+  plain_text: >-
+    GEDI's ground tracks shift between orbits rather than repeating on a
+    fixed schedule, so there is no set "new data every N days" interval for
+    a given spot. A usable sample of footprints for an area builds up over
+    months to years as different tracks cross it, not on a predictable
+    revisit cycle.
+coverage:
+  type: global
+  regions:
+    - land areas between approximately 51.6°N and 51.6°S
+ready_to_use: false
+access:
+  - portal: NASA Earthdata / LP DAAC (GEDI02_B V002)
+    url: https://www.earthdata.nasa.gov/data/catalog/lpcloud-gedi02-b-002
+    method: web_download
+  - portal: Google Earth Engine (LARSE/GEDI/GEDI02_B_002)
+    url: https://developers.google.com/earth-engine/datasets/catalog/LARSE_GEDI_GEDI02_B_002
+    method: gee
+sources:
+  - id: src-lpdaac-l2b
+    url: https://www.earthdata.nasa.gov/data/catalog/lpcloud-gedi02-b-002
+    title: "GEDI L2B Canopy Cover and Vertical Profile Metrics Data Global Footprint Level V002 | NASA Earthdata"
+    accessed: "2026-12-03"
+  - id: src-vogeler-2023
+    url: https://doi.org/10.3389/frsen.2023.1196554
+    title: "Evaluating GEDI data fusions for continuous characterizations of forest wildlife habitat"
+    accessed: "2026-12-03"
+last_verified: "2026-12-03"
+verified_by: claude-code-add-mission-pilot
+review_status: agent-verified

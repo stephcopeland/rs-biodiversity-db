@@ -1,0 +1,139 @@
+id: gedi
+name: GEDI (Global Ecosystem Dynamics Investigation)
+aliases:
+  - Global Ecosystem Dynamics Investigation
+  - GEDI lidar
+  - ISS-GEDI
+providers:
+  - name: NASA
+    type: space_agency
+    country: USA
+  - name: University of Maryland
+    type: academic
+    country: USA
+platform_type: satellite
+status: operational
+start_date: "2018-12-05"
+end_date: null
+coverage:
+  type: global
+  description: >-
+    Mounted on the International Space Station rather than a dedicated
+    satellite, so it samples land surfaces globally but only within the
+    latitude band the station's orbit covers (roughly 51.6 degrees north
+    and south) — it does not observe the high Arctic, high Antarctic, or
+    the poles.
+  regions:
+    - land areas between approximately 51.6°N and 51.6°S
+environment:
+  - land
+summary: >-
+  Measures how tall and how densely layered forest canopies are, using a
+  laser instrument mounted on the International Space Station. It produces
+  very precise but narrow "shots" of 3D forest structure rather than a
+  continuous picture, so it builds up a sample of forest height and
+  structure across the tropics and temperate zones over time rather than a
+  single wall-to-wall map. Flown as an instrument of opportunity on the
+  space station, it fills gaps in knowledge of forest structure that matter
+  both for carbon accounting and for habitat quality.
+sensor_types:
+  - lidar
+measurement_categories:
+  - canopy_structure
+  - elevation_terrain
+wildlife_proxies:
+  - habitat_structure
+example_uses:
+  - description: >-
+      Researchers combined GEDI's forest-structure measurements with
+      satellite imagery and climate data to build continuous, landscape-level
+      maps of canopy height, cover, and vertical layering, then used those
+      maps to model habitat for three woodpecker species that rely on forest
+      cavities. The resulting habitat models performed well, correctly
+      reflecting known differences between a species that favors tall,
+      mature forest and one that favors shorter trees with open canopy.
+    citation: >-
+      Vogeler, J.C., Fekety, P.A., Elliott, L., Swayze, N.C., Filippelli,
+      S.K., Barry, B., Holbrook, J.D., & Vierling, K.T. (2023). "Evaluating
+      GEDI data fusions for continuous characterizations of forest wildlife
+      habitat." Frontiers in Remote Sensing, 4.
+      https://doi.org/10.3389/frsen.2023.1196554
+    source_id: src-vogeler-2023
+cost_tier: free_open
+access:
+  - portal: NASA Earthdata Search / LP DAAC (GEDI01_B, GEDI02_A, GEDI02_B)
+    url: https://www.earthdata.nasa.gov/data/catalog/lpcloud-gedi02-a-002
+    method: web_download
+  - portal: ORNL DAAC (GEDI04_A, GEDI04_B biomass products)
+    url: https://daac.ornl.gov/GEDI/guides/GEDI_L4A_AGB_Density_V3.html
+    method: web_download
+  - portal: Google Earth Engine (LARSE/GEDI collection)
+    url: https://developers.google.com/earth-engine/datasets/tags/gedi
+    method: gee
+products:
+  - gedi-l2a-canopy-height
+  - gedi-l2b-canopy-cover
+  - gedi-l4a-biomass-density
+sources:
+  - id: src-nasa-science
+    url: https://science.nasa.gov/mission/gedi/
+    title: "GEDI - NASA Science"
+    accessed: "2026-12-03"
+  - id: src-umd-timeline
+    url: https://gedi.umd.edu/mission/timeline/
+    title: "Timeline - GEDI"
+    accessed: "2026-12-03"
+  - id: src-umd-home
+    url: https://gedi.umd.edu/
+    title: "Home Page - GEDI"
+    accessed: "2026-12-03"
+  - id: src-umd-download
+    url: https://gedi.umd.edu/dataproducts/download/
+    title: "Access - GEDI"
+    accessed: "2026-12-03"
+  - id: src-earthdata-pause
+    url: https://www.earthdata.nasa.gov/news/nasa-announces-pause-gedi-mission
+    title: "NASA Announces Pause in GEDI Mission | NASA Earthdata"
+    accessed: "2026-12-03"
+  - id: src-eoportal
+    url: https://www.eoportal.org/satellite-missions/iss-gedi
+    title: "ISS: GEDI (Global Ecosystems Dynamics Investigation Lidar) - eoPortal"
+    accessed: "2026-12-03"
+  - id: src-umd-sabbatical
+    url: https://research.umd.edu/news/umd-led-satellite-instrument-going-brief-sabbatical
+    title: "UMD-led Satellite Instrument Going on a Brief Sabbatical | Division of Research"
+    accessed: "2026-12-03"
+  - id: src-ornl-l4a
+    url: https://daac.ornl.gov/GEDI/guides/GEDI_L4A_AGB_Density_V3.html
+    title: "GEDI L4A Footprint Level Aboveground Biomass Density, Version 3"
+    accessed: "2026-12-03"
+  - id: src-vogeler-2023
+    url: https://doi.org/10.3389/frsen.2023.1196554
+    title: "Evaluating GEDI data fusions for continuous characterizations of forest wildlife habitat"
+    accessed: "2026-12-03"
+last_verified: "2026-12-03"
+verified_by: claude-code-add-mission-pilot
+review_status: agent-verified
+notes: >-
+  Status confirmed operational as of this entry's verification date: NASA
+  Science lists GEDI as an "Active Mission"; the instrument was removed from
+  the ISS on 2023-03-17 and placed in storage to make room for a Department
+  of Defense payload, then reinstalled on 2024-04-22 and resumed science
+  data collection on 2024-04-26 (confirmed via LP DAAC and ORNL DAAC product
+  pages, which both show acquisitions and revisions continuing into 2025 and
+  2026). start_date above is the ISS launch date (2018-12-05); routine
+  science data collection began 2019-04-04 after a commissioning period
+  that completed 2019-03-25. Press coverage (not independently verifiable by
+  the sources this entry cites) reports a further mission extension through
+  October 2029 following NASA's 2026 Senior Review; a human reviewer may
+  want to add an official NASA/UMD source for that extension once one is
+  directly fetchable. wildlife_proxies is limited to habitat_structure
+  because gathered sources document canopy height/structure and biomass use
+  for habitat and conservation applications, but do not document GEDI being
+  used for vegetation greenness/condition, land cover classification, human
+  disturbance detection, environmental condition retrieval, connectivity
+  analysis, or direct animal detection — a human reviewer with deeper
+  domain knowledge of the biodiversity-application literature (e.g. the
+  Cotrina-Sanchez et al. 2026 review, not cited here because it was used
+  only for gather-step context, not as a per-field citation) may want to
+  revisit this if evidence for additional proxies turns up.
