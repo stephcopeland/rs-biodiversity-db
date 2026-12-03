@@ -55,8 +55,10 @@ rs-biodiversity-db/
     export.py
     build_site.py
   tests/
-    fixtures/valid/*.yaml
-    fixtures/invalid/*.yaml
+    fixtures/valid/missions/*.yaml
+    fixtures/valid/products/*.yaml
+    fixtures/invalid/missions/*.yaml
+    fixtures/invalid/products/*.yaml
     test_validate.py
     test_export.py
     test_build_site.py
@@ -232,35 +234,50 @@ git commit -m "feat: product JSON schema"
 **Files:**
 - Create: `scripts/lib/__init__.py`, `scripts/lib/data_loader.py`, `scripts/validate.py`
 - Test: `tests/test_validate.py`
-- Create fixtures: `tests/fixtures/valid/test-sat.yaml`, `tests/fixtures/valid/test-sat-product.yaml`, `tests/fixtures/valid/test-decom.yaml`, `tests/fixtures/valid/test-decom-product.yaml`, and under `tests/fixtures/invalid/`: `id-mismatch.yaml`, `dangling-source-mission.yaml`, `no-sources.yaml`, `bad-vocab-term.yaml`, `planned-no-confidence.yaml`, `decommissioned-no-end-date.yaml`
+- Create fixtures, split into `missions/` and `products/` subdirectories (mirroring the real `data/missions/` vs `data/products/` split, since `load_missions`/`load_products` load every `*.yaml` in a given directory without filtering by shape):
+  - `tests/fixtures/valid/missions/test-sat.yaml`, `tests/fixtures/valid/missions/test-decom.yaml`
+  - `tests/fixtures/valid/products/test-sat-product.yaml`, `tests/fixtures/valid/products/test-decom-product.yaml`
+  - `tests/fixtures/invalid/missions/`: `id-mismatch.yaml`, `no-sources.yaml`, `bad-vocab-term.yaml`, `planned-no-confidence.yaml`, `decommissioned-no-end-date.yaml` (all mission-shaped — `no-sources`/`bad-vocab-term` could apply to either type; missions were chosen for consistency, and `planned-no-confidence`/`decommissioned-no-end-date` must be missions since those if/then conditionals exist only in `mission.schema.json`)
+  - `tests/fixtures/invalid/products/`: `dangling-source-mission.yaml` (product-shaped, `source_missions: [does-not-exist]`)
 
 **Interfaces:**
-- Produces (used by Tasks 6 and 7): `load_vocab(vocab_path: Path) -> dict`, `load_yaml_dir(dir_path: Path) -> list[tuple[dict, Path]]`, `load_missions(dir_path: Path) -> list[dict]`, `load_products(dir_path: Path) -> list[dict]` in `scripts/lib/data_loader.py`.
+- Produces (used by Tasks 6 and 7): `load_vocab(vocab_path: Path) -> dict`, `load_yaml_dir(dir_path: Path) -> list[tuple[dict, Path]]`, `load_missions(dir_path: Path) -> list[dict]`, `load_products(dir_path: Path) -> list[dict]` in `scripts/lib/data_loader.py`. `load_yaml_dir` on a nonexistent or empty directory returns `[]`, not an error — needed so validate/export/site-build can run cleanly against the real `data/missions/`+`data/products/` before Task 12 adds content.
 - Produces: `validate_all(missions_dir: Path, products_dir: Path, vocab_path: Path, mission_schema_path: Path, product_schema_path: Path) -> list[str]` in `scripts/validate.py`, returning a list of human-readable error strings (empty list = valid). `main()` wraps this with `argparse` (flags `--missions-dir`, `--products-dir`, `--vocab`, `--mission-schema`, `--product-schema`, all defaulting to the real repo paths) and calls `sys.exit(1)` if any errors, printing each.
+- Vocab-membership checks compare each entry's `wildlife_proxies`/`measurement_categories`/`sensor_types` string values against the set of `key` fields in the matching `schema/vocab.yaml` list (each vocab item is `{key, label, description}` — compare against `key`, not the whole object).
 
-- [ ] **Step 1: Write two valid mission fixtures and their linked product fixtures** in `tests/fixtures/valid/`: `test-sat` (status `operational`), and `test-decom` (status `decommissioned`, with `end_date` set) — each with a minimal but complete set of required fields, one `sources` entry, `wildlife_proxies`/`measurement_categories`/`sensor_types` values taken from `schema/vocab.yaml`, and `products: [test-sat-product]` / `products: [test-decom-product]`. Each product fixture sets matching `source_missions`.
-- [ ] **Step 2: Write six invalid fixtures** in `tests/fixtures/invalid/`, each a copy of `test-sat.yaml`/`test-sat-product.yaml` with exactly one defect: filename `id-mismatch.yaml` has `id: something-else`; `dangling-source-mission.yaml` is a product with `source_missions: [does-not-exist]`; `no-sources.yaml` has `sources: []`; `bad-vocab-term.yaml` has `wildlife_proxies: [not_a_real_proxy]`; `planned-no-confidence.yaml` has `status: planned` with no `date_confidence`; `decommissioned-no-end-date.yaml` has `status: decommissioned`, `end_date: null`.
+- [ ] **Step 1: Write two valid mission fixtures and their linked product fixtures**: `test-sat` (status `operational`) and `test-decom` (status `decommissioned`, with `end_date` set) in `tests/fixtures/valid/missions/`, each with a minimal but complete set of required fields, one `sources` entry, `wildlife_proxies`/`measurement_categories`/`sensor_types` values taken from `schema/vocab.yaml`'s `key`s, and `products: [test-sat-product]` / `products: [test-decom-product]`. Their linked product fixtures go in `tests/fixtures/valid/products/`, each setting matching `source_missions`.
+- [ ] **Step 2: Write six invalid fixtures**: five in `tests/fixtures/invalid/missions/`, one in `tests/fixtures/invalid/products/`, per the Files list above — each a copy of the relevant valid fixture with exactly one defect: `id-mismatch.yaml` has `id: something-else`; `dangling-source-mission.yaml` is a copy of `test-sat-product.yaml` with `source_missions: [does-not-exist]`; `no-sources.yaml` has `sources: []`; `bad-vocab-term.yaml` has `wildlife_proxies: [not_a_real_proxy]`; `planned-no-confidence.yaml` has `status: planned` with no `date_confidence`; `decommissioned-no-end-date.yaml` has `status: decommissioned`, `end_date: null`.
 - [ ] **Step 3: Write failing tests in `tests/test_validate.py`**:
 
 ```python
 def test_valid_fixtures_pass():
-    errors = validate_all(FIXTURES / "valid", FIXTURES / "valid", VOCAB, MISSION_SCHEMA, PRODUCT_SCHEMA)
+    errors = validate_all(FIXTURES / "valid" / "missions", FIXTURES / "valid" / "products", VOCAB, MISSION_SCHEMA, PRODUCT_SCHEMA)
     assert errors == []
 
-@pytest.mark.parametrize("fixture_name,expected_substring", [
-    ("id-mismatch.yaml", "id"),
-    ("dangling-source-mission.yaml", "does-not-exist"),
-    ("no-sources.yaml", "sources"),
-    ("bad-vocab-term.yaml", "not_a_real_proxy"),
-    ("planned-no-confidence.yaml", "date_confidence"),
-    ("decommissioned-no-end-date.yaml", "end_date"),
+@pytest.mark.parametrize("fixture_name,is_product,expected_substring", [
+    ("id-mismatch.yaml", False, "id"),
+    ("dangling-source-mission.yaml", True, "does-not-exist"),
+    ("no-sources.yaml", False, "sources"),
+    ("bad-vocab-term.yaml", False, "not_a_real_proxy"),
+    ("planned-no-confidence.yaml", False, "date_confidence"),
+    ("decommissioned-no-end-date.yaml", False, "end_date"),
 ])
-def test_each_invalid_fixture_is_rejected(fixture_name, expected_substring, tmp_path):
-    # copy the one invalid fixture plus the complementary valid files it needs into tmp_path,
-    # run validate_all against tmp_path, assert errors is non-empty and one error contains expected_substring
+def test_each_invalid_fixture_is_rejected(fixture_name, is_product, expected_substring, tmp_path):
+    # Build tmp_path/missions and tmp_path/products. Copy every file from
+    # tests/fixtures/valid/{missions,products} into the matching tmp_path subdir
+    # (so cross-references like products[] / source_missions[] still resolve),
+    # then copy the one invalid fixture from tests/fixtures/invalid/{missions,products}/<fixture_name>
+    # into tmp_path/products or tmp_path/missions per is_product, OVERWRITING the valid
+    # file of the same base name where one exists (e.g. invalid missions/id-mismatch.yaml
+    # overwrites valid missions/test-sat.yaml's role by being the only file with that content —
+    # implementer's choice how to avoid an id collision with the untouched valid fixtures;
+    # simplest is to copy invalid fixtures into an otherwise-empty tmp_path, since none of
+    # these six defects depend on a *second*, unrelated valid entry being present).
+    # Run validate_all(tmp_path / "missions", tmp_path / "products", VOCAB, MISSION_SCHEMA, PRODUCT_SCHEMA),
+    # assert errors is non-empty and one error contains expected_substring.
     ...
 ```
-(Implementer fills in the fixture-copying helper; the assertions above are fixed.)
+(Implementer fills in the fixture-copying helper; the assertions above are fixed. Simplest correct approach: each invalid-fixture test only needs that one invalid file in its directory, plus the complementary directory empty or containing only what the specific defect needs — e.g. `dangling-source-mission.yaml` needs an empty `missions/` dir precisely so `does-not-exist` really doesn't exist.)
 
 - [ ] **Step 4: Run tests to verify they fail** — `pytest tests/test_validate.py -v` fails with `ModuleNotFoundError` or `NameError` (nothing implemented yet).
 - [ ] **Step 5: Implement `scripts/lib/data_loader.py`** with the four functions in Interfaces. `load_yaml_dir` reads every `*.yaml` in a directory (skip `.gitkeep`), returns `(parsed_dict, path)` pairs. `load_missions`/`load_products` call it and attach nothing extra (the dict's own `id` field is authoritative).
@@ -289,8 +306,8 @@ git commit -m "feat: data loader and validator with fixtures"
 
 ```python
 def test_build_dataframes_flattens_list_fields():
-    missions = load_missions(FIXTURES / "valid")
-    products = load_products(FIXTURES / "valid")
+    missions = load_missions(FIXTURES / "valid" / "missions")
+    products = load_products(FIXTURES / "valid" / "products")
     missions_df, products_df = build_dataframes(missions, products)
     assert len(missions_df) == 2
     assert len(products_df) == 2
@@ -299,7 +316,7 @@ def test_build_dataframes_flattens_list_fields():
     )
 
 def test_write_exports_creates_three_files(tmp_path):
-    missions_df, products_df = build_dataframes(load_missions(FIXTURES / "valid"), load_products(FIXTURES / "valid"))
+    missions_df, products_df = build_dataframes(load_missions(FIXTURES / "valid" / "missions"), load_products(FIXTURES / "valid" / "products"))
     write_exports(missions_df, products_df, tmp_path)
     assert (tmp_path / "missions.csv").exists()
     assert (tmp_path / "products.csv").exists()
@@ -332,7 +349,7 @@ git commit -m "feat: CSV/Excel export"
 
 ```python
 def test_build_site_writes_data_json_and_copies_assets(tmp_path):
-    build_site(FIXTURES / "valid", FIXTURES / "valid", VOCAB, SITE_SRC, tmp_path)
+    build_site(FIXTURES / "valid" / "missions", FIXTURES / "valid" / "products", VOCAB, SITE_SRC, tmp_path)
     data = json.loads((tmp_path / "data.json").read_text())
     assert {m["id"] for m in data["missions"]} == {"test-sat", "test-decom"}
     assert (tmp_path / "index.html").exists()
@@ -346,7 +363,7 @@ def test_build_site_writes_data_json_and_copies_assets(tmp_path):
 - [ ] **Step 5: Write `site/src/style.css`**: minimal readable styling for the table and filter bar.
 - [ ] **Step 6: Implement `scripts/build_site.py`**: `build_data_json` returns the dict shape above; `build_site` calls it, writes `out_dir/data.json` (creating `out_dir` if needed), and `shutil.copy`s the three `src_dir` files into `out_dir`. Add `main()` with `argparse` (`--missions-dir`, `--products-dir`, `--vocab`, `--src-dir`, `--out-dir`, defaulting to real repo paths).
 - [ ] **Step 7: Run test to verify it passes** — `pytest tests/test_build_site.py -v` passes.
-- [ ] **Step 8: Manual verification** — run `python scripts/build_site.py --missions-dir tests/fixtures/valid --products-dir tests/fixtures/valid --out-dir /tmp/site-preview` then open `/tmp/site-preview/index.html` in a browser; confirm the two test missions render and changing a filter changes the visible rows.
+- [ ] **Step 8: Manual verification** — run `python scripts/build_site.py --missions-dir tests/fixtures/valid/missions --products-dir tests/fixtures/valid/products --out-dir /tmp/site-preview` then open `/tmp/site-preview/index.html` in a browser; confirm the two test missions render and changing a filter changes the visible rows.
 - [ ] **Step 9: Commit**
 
 ```bash
@@ -366,7 +383,7 @@ git commit -m "feat: static site builder"
 
 - [ ] **Step 1: Write `.github/workflows/validate.yml`**: triggers on `pull_request`; steps: checkout, `actions/setup-python` (3.11), `pip install -r requirements.txt`, `python scripts/validate.py`.
 - [ ] **Step 2: Write `.github/workflows/publish.yml`**: triggers on `push` to `main`; steps: checkout, setup-python, `pip install -r requirements.txt`, `python scripts/validate.py`, `python scripts/export.py --out-dir exports`, `python scripts/build_site.py --out-dir site/dist`, then publish `site/dist` plus `exports/` to GitHub Pages (via `actions/upload-pages-artifact` + `actions/deploy-pages`, copying `exports/*.csv` and `exports/*.xlsx` into the artifact directory before upload so they're downloadable from the published site).
-- [ ] **Step 3: Verify** — `python3 -c "import yaml; yaml.safe_load(open('.github/workflows/validate.yml')); yaml.safe_load(open('.github/workflows/publish.yml')); print('valid yaml')"` succeeds; re-run `python scripts/validate.py`, `python scripts/export.py --out-dir exports`, `python scripts/build_site.py --out-dir site/dist` locally against `tests/fixtures/valid` paths (via the CLI flags) to confirm the exact commands the workflow runs succeed.
+- [ ] **Step 3: Verify** — `python3 -c "import yaml; yaml.safe_load(open('.github/workflows/validate.yml')); yaml.safe_load(open('.github/workflows/publish.yml')); print('valid yaml')"` succeeds; re-run `python scripts/validate.py`, `python scripts/export.py --out-dir exports`, `python scripts/build_site.py --out-dir site/dist` locally against `tests/fixtures/valid/missions` and `tests/fixtures/valid/products` (via the `--missions-dir`/`--products-dir` CLI flags) to confirm the exact commands the workflow runs succeed.
 - [ ] **Step 4: Commit**
 
 ```bash
