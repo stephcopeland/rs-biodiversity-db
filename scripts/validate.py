@@ -12,6 +12,11 @@ Checks performed for every mission/product file:
       loaded products, and every product `source_missions` id exists
       among the loaded missions
   (e) `id` uniqueness within missions and within products
+  (f) source references: every `example_uses[].source_id` (when present)
+      names an id in that same entry's own `sources[].id` list
+
+Files that are empty, comment-only, not a YAML mapping, or not parseable
+YAML are reported as readable errors rather than crashing the validator.
 
 Usage:
     python scripts/validate.py [--missions-dir DIR] [--products-dir DIR]
@@ -29,17 +34,71 @@ import sys
 from pathlib import Path
 
 import jsonschema
+import yaml
 
 REPO_ROOT = Path(__file__).resolve().parent.parent
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from lib.data_loader import load_vocab, load_yaml_dir  # noqa: E402
+from lib.data_loader import load_vocab  # noqa: E402
 
 DEFAULT_MISSIONS_DIR = REPO_ROOT / "data" / "missions"
 DEFAULT_PRODUCTS_DIR = REPO_ROOT / "data" / "products"
 DEFAULT_VOCAB_PATH = REPO_ROOT / "schema" / "vocab.yaml"
 DEFAULT_MISSION_SCHEMA_PATH = REPO_ROOT / "schema" / "mission.schema.json"
 DEFAULT_PRODUCT_SCHEMA_PATH = REPO_ROOT / "schema" / "product.schema.json"
+
+
+def _load_entries(dir_path: Path, errors: list[str]) -> list[tuple[dict, Path]]:
+    """Load every *.yaml file in dir_path, recording unloadable files as errors.
+
+    Mirrors lib.data_loader.load_yaml_dir (sorted *.yaml files; missing
+    directory -> []), but instead of raising on a YAML syntax error or
+    returning a non-dict for an empty/comment-only file, it appends a
+    descriptive error string naming the file and skips that file, so
+    validate_all always returns readable errors instead of crashing.
+    """
+    dir_path = Path(dir_path)
+    if not dir_path.is_dir():
+        return []
+
+    results = []
+    for path in sorted(dir_path.glob("*.yaml")):
+        try:
+            with open(path, "r", encoding="utf-8") as f:
+                parsed = yaml.safe_load(f)
+        except yaml.YAMLError as exc:
+            message = " ".join(str(exc).split())
+            errors.append(f"{path}: YAML parse error: {message}")
+            continue
+        if not isinstance(parsed, dict):
+            errors.append(f"{path}: file is empty or not a valid YAML mapping")
+            continue
+        results.append((parsed, path))
+    return results
+
+
+def _check_source_ids(entry: dict, path: Path) -> list[str]:
+    """Every example_uses[].source_id must name an id in the entry's own sources."""
+    errors = []
+    sources = entry.get("sources") or []
+    source_ids = {
+        s.get("id") for s in sources if isinstance(s, dict) and s.get("id") is not None
+    }
+    example_uses = entry.get("example_uses") or []
+    if not isinstance(example_uses, list):
+        return errors
+    for index, use in enumerate(example_uses):
+        if not isinstance(use, dict):
+            continue
+        source_id = use.get("source_id")
+        if source_id is None:
+            continue
+        if source_id not in source_ids:
+            errors.append(
+                f"{path}: example_uses[{index}].source_id '{source_id}' does not match "
+                f"any id in this entry's own 'sources' list"
+            )
+    return errors
 
 
 def _vocab_keys(vocab: dict, list_name: str) -> set:
@@ -84,8 +143,8 @@ def validate_all(
     with open(product_schema_path, "r", encoding="utf-8") as f:
         product_schema = json.load(f)
 
-    missions = load_yaml_dir(missions_dir)
-    products = load_yaml_dir(products_dir)
+    missions = _load_entries(missions_dir, errors)
+    products = _load_entries(products_dir, errors)
 
     mission_ids = set()
     for entry, path in missions:
@@ -115,6 +174,7 @@ def validate_all(
             _check_vocab_field(entry, path, "measurement_categories", measurement_category_keys)
         )
         errors.extend(_check_vocab_field(entry, path, "sensor_types", sensor_type_keys))
+        errors.extend(_check_source_ids(entry, path))
 
         for product_id in entry.get("products", []) or []:
             if product_id not in product_ids:
@@ -132,6 +192,7 @@ def validate_all(
             )
 
         errors.extend(_check_vocab_field(entry, path, "wildlife_proxies", wildlife_proxy_keys))
+        errors.extend(_check_source_ids(entry, path))
 
         for mission_id in entry.get("source_missions", []) or []:
             if mission_id not in mission_ids:

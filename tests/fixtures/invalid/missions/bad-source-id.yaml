@@ -1,0 +1,40 @@
+id: bad-source-id
+name: Test Satellite Mission
+providers:
+  - name: Test Space Agency
+    type: space_agency
+    country: USA
+platform_type: satellite
+status: operational
+start_date: "2015-01-01"
+coverage:
+  type: global
+  description: Global coverage every few days.
+  regions:
+    - global
+environment:
+  - land
+summary: A test satellite mission used for fixture purposes.
+sensor_types:
+  - multispectral
+measurement_categories:
+  - vegetation_greenness
+wildlife_proxies:
+  - vegetation_condition
+example_uses:
+  - description: A documented use whose source_id points at nothing in sources.
+    citation: null
+    source_id: src-does-not-exist
+cost_tier: free_open
+access:
+  - portal: Test Portal
+    url: https://example.org/test-sat
+    method: web_download
+sources:
+  - id: src-1
+    url: https://example.org/test-sat/source
+    title: Test Satellite Mission Overview
+    accessed: "2026-01-01"
+last_verified: "2026-01-01"
+verified_by: test-suite
+review_status: agent-verified

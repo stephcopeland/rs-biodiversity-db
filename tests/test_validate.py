@@ -35,6 +35,7 @@ def test_valid_fixtures_pass():
         ("bad-vocab-term.yaml", False, "not_a_real_proxy"),
         ("planned-no-confidence.yaml", False, "date_confidence"),
         ("decommissioned-no-end-date.yaml", False, "end_date"),
+        ("bad-source-id.yaml", False, "src-does-not-exist"),
     ],
 )
 def test_each_invalid_fixture_is_rejected(fixture_name, is_product, expected_substring, tmp_path):
@@ -63,3 +64,63 @@ def test_load_yaml_dir_empty_or_missing_returns_empty_list(tmp_path):
 
     missing_dir = tmp_path / "does-not-exist"
     assert load_yaml_dir(missing_dir) == []
+
+
+def test_bad_source_id_fixture_is_otherwise_valid(tmp_path):
+    """The only thing wrong with bad-source-id.yaml is its source_id: pointing
+    it at a real id in its own sources list makes it validate clean."""
+    missions_dir = tmp_path / "missions"
+    products_dir = tmp_path / "products"
+    missions_dir.mkdir()
+    products_dir.mkdir()
+
+    text = (FIXTURES / "invalid" / "missions" / "bad-source-id.yaml").read_text()
+    assert "source_id: src-does-not-exist" in text
+    fixed = text.replace("source_id: src-does-not-exist", "source_id: src-1")
+    (missions_dir / "bad-source-id.yaml").write_text(fixed)
+
+    errors = validate_all(missions_dir, products_dir, VOCAB, MISSION_SCHEMA, PRODUCT_SCHEMA)
+    assert errors == []
+
+
+@pytest.mark.parametrize(
+    "is_product,filename,content,expected_substring",
+    [
+        (False, "empty.yaml", "", "file is empty or not a valid YAML mapping"),
+        (False, "comment-only.yaml", "# just a comment\n", "file is empty or not a valid YAML mapping"),
+        (True, "a-list.yaml", "- just\n- a list\n", "file is empty or not a valid YAML mapping"),
+        (False, "broken.yaml", "id: broken\nname: [unclosed\n", "YAML parse error"),
+        (True, "broken-product.yaml", "id: x\n  bad: indent: here\n", "YAML parse error"),
+    ],
+)
+def test_malformed_yaml_reports_clean_error_instead_of_crashing(
+    is_product, filename, content, expected_substring, tmp_path
+):
+    missions_dir = tmp_path / "missions"
+    products_dir = tmp_path / "products"
+    missions_dir.mkdir()
+    products_dir.mkdir()
+    target_dir = products_dir if is_product else missions_dir
+    (target_dir / filename).write_text(content)
+
+    errors = validate_all(missions_dir, products_dir, VOCAB, MISSION_SCHEMA, PRODUCT_SCHEMA)
+
+    assert all(isinstance(error, str) for error in errors)
+    matching = [error for error in errors if expected_substring in error]
+    assert len(matching) == 1
+    assert filename in matching[0]
+
+
+def test_malformed_yaml_does_not_hide_other_files_errors(tmp_path):
+    """A broken file is reported, and the remaining valid files are still checked."""
+    missions_dir = tmp_path / "missions"
+    products_dir = tmp_path / "products"
+    missions_dir.mkdir()
+    products_dir.mkdir()
+    (missions_dir / "empty.yaml").write_text("")
+    shutil.copy(FIXTURES / "invalid" / "missions" / "bad-vocab-term.yaml", missions_dir)
+
+    errors = validate_all(missions_dir, products_dir, VOCAB, MISSION_SCHEMA, PRODUCT_SCHEMA)
+
+    assert any("empty.yaml" in e and "not a valid YAML mapping" in e for e in errors)
+    assert any("not_a_real_proxy" in e for e in errors)
