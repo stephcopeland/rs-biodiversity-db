@@ -26,29 +26,42 @@ announcements, updated access methods) per the source hierarchy in
 cited facts as if starting from scratch, so stale claims get genuinely
 replaced rather than just re-confirmed by habit.
 
-## 3. Re-verify
+## 3. Re-draft
 
-Follow `agent/prompts/verify.md` against the refreshed draft: re-open every
-source (old and newly gathered) and check that the entry's fields —
-`status`, `products`, `normalized_level`/`provider_level_label`, `access`,
-`cost_tier`, and every other field — still match what the sources say.
-Update `status`, `products`, processing levels, and `access` directly where
-the re-gathered facts confirm a change; flag (don't silently resolve) any
-claim the sources no longer clearly support, exactly as `verify.md`
-specifies.
+Before running `verify.md`, incorporate the re-gathered facts into the
+existing draft yourself, following `agent/prompts/extract.md`'s mapping
+rules: update `status`, `products`, `normalized_level`/
+`provider_level_label`, `access`, `cost_tier`, and any other field directly
+where the re-gathered facts confirm a change, the same way `extract.md`
+would map facts onto fields for a brand-new entry. This is a plain field
+edit, not `verify.md`'s job — `verify.md` itself never writes to field
+values.
 
 Apply `agent/prompts/translate.md`/`agent/style-guide.md` to any rewritten
 free-text field (`summary`, `example_uses[].description`,
 `resolution.plain_text`, `revisit.plain_text`) if its underlying facts
 changed.
 
-## 4. Bump `last_verified`
+## 4. Re-verify
+
+Only once the re-draft above is done, follow `agent/prompts/verify.md`
+against it: re-open every source (old and newly gathered) and check that
+every field — `status`, `products`, `normalized_level`/
+`provider_level_label`, `access`, `cost_tier`, and all the rest — still
+matches what the sources say. As `verify.md` specifies, this step **never
+edits field values**; it only flags, for human attention, any claim the
+sources no longer clearly support (dead link, changed page, status that's
+moved on again since your re-draft, etc.) or any `wildlife_proxies`/
+`measurement_categories`/`sensor_types` tag the sources don't actually
+support.
+
+## 5. Bump `last_verified`
 
 Set `last_verified` to today's date on the mission file and on every product
 file touched in this refresh, and update `verified_by` to the current
 agent/runner identity.
 
-## 5. Validate
+## 6. Validate
 
 Run:
 
@@ -56,13 +69,18 @@ Run:
 python scripts/validate.py
 ```
 
-Fix any reported errors and re-run until it passes clean.
+Fix any reported errors and re-run until it passes clean. If an error can't
+be resolved without fabricating data (e.g. a required field has no
+sourced value), stop here: leave the field `"unknown"`/`null` as
+`extract.md` specifies, report the unresolved validation error to the user,
+and do not proceed to opening a PR until it's addressed.
 
-## 6. Open a PR
+## 7. Open a PR
 
 ```bash
 git checkout -b update-mission/$ARGUMENTS
-git add data/missions/$ARGUMENTS.yaml data/products/<touched-product-ids>.yaml
+git add data/missions/$ARGUMENTS.yaml
+git add data/products/<product-id-1>.yaml   # one per touched product file
 git commit -m "chore: refresh $ARGUMENTS mission/product entry"
 git push -u origin update-mission/$ARGUMENTS
 gh pr create --title "Refresh $ARGUMENTS" --body "<diff summary>"

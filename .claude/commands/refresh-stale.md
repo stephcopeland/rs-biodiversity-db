@@ -27,13 +27,17 @@ or none.
 ## 3. Refresh each confirmed entry
 
 For each mission id the user confirms, run exactly the steps
-`.claude/commands/update-mission.md` describes against that id: re-gather
-with `agent/prompts/gather.md`, re-verify with `agent/prompts/verify.md`
-(including re-translating any changed free-text field per
-`agent/style-guide.md`), update `status`/`products`/levels/`access` where
-the refreshed facts confirm a change, flag anything the sources no longer
-support, bump `last_verified` and `verified_by`, and run
-`python scripts/validate.py` until it passes clean.
+`.claude/commands/update-mission.md` describes against that id, in order:
+re-gather with `agent/prompts/gather.md`; re-draft the entry yourself
+(following `agent/prompts/extract.md`'s mapping rules) to update
+`status`/`products`/levels/`access` and re-translate any changed free-text
+field per `agent/style-guide.md` where the refreshed facts confirm a
+change; only then re-verify with `agent/prompts/verify.md`, which never
+edits field values itself — it only flags anything the sources no longer
+support; bump `last_verified` and `verified_by`; and run
+`python scripts/validate.py` until it passes clean, stopping to report to
+the user instead of opening a PR if an error can't be resolved without
+fabricating data.
 
 If a confirmed stale item is a product rather than a mission, refresh it the
 same way but scoped to that product file and its parent mission's linked

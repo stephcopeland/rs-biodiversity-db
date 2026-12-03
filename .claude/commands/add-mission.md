@@ -48,7 +48,9 @@ violations, vocabulary key typos, missing required fields, etc.) and re-run
 `python scripts/validate.py` until it passes clean. Do not silently invent
 data to satisfy validation — if a required field is only satisfiable by a
 guess, leave it `"unknown"`/`null` as extract.md specifies and let validation
-guide you to a genuinely missing structural issue instead.
+guide you to a genuinely missing structural issue instead. If an error
+can't be resolved without fabricating data, stop here and report the
+unresolved validation error to the user instead of opening a PR.
 
 ## 4. Open a PR
 
@@ -56,7 +58,8 @@ Once validation passes:
 
 ```bash
 git checkout -b add-mission/<id>
-git add data/missions/<id>.yaml data/products/<id>*.yaml
+git add data/missions/<id>.yaml
+git add data/products/<product-id-1>.yaml   # one `git add` per product file produced
 git commit -m "feat: add <name> mission/product entry"
 git push -u origin add-mission/<id>
 gh pr create --title "Add <name>" --body "<summary>"
