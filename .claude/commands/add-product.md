@@ -1,11 +1,24 @@
 ---
 description: Research and add a new product entry for an existing mission (or a derived/multi-source product) to the database
+model: haiku
 ---
 
 Research and add a new **product-only** entry for **`$ARGUMENTS`** to the
 remote-sensing-for-wildlife database, by running the same gather → extract →
-translate → verify pipeline `/add-mission` uses (verify in a separate, fresh
-subagent), link it into its source mission(s), and then open a PR.
+translate → verify pipeline `/add-mission` uses — each step dispatched to
+its own model-tiered subagent defined in `.claude/agents/`
+(`rs-gatherer`/`rs-extractor`/`rs-translator`/`rs-verifier`) — link it into
+its source mission(s), and then open a PR.
+
+You (this command) run on a cheap model and do no research yourself; the
+subagents read and write `work/<slug>/{facts.md,draft.yaml,translated.yaml,
+flags.md}` directly; you only check those files exist and pass paths
+around. Checkpoint via `scripts/batch_state.py` exactly as `/add-mission`
+does (see its step 0) — write a one-entry batch file at
+`work/single-entry-batch.yaml` with `kind: product`, run `init`, and mark
+each stage as it completes, so a token-allotment cutoff costs at most the
+one in-flight step and re-running `/add-product $ARGUMENTS` resumes rather
+than repeating finished work.
 
 Use this command for any product whose source mission(s) are already in the
 database (or should be, once you run `/add-mission` on a missing one first)
@@ -24,22 +37,35 @@ to research before doing anything else.
 
 ## 1. Run gather, extract, and translate
 
-Follow these three prompt files in order, feeding each step's output to the
-next exactly as each file's own "Input"/"Output" sections describe. Read each
-file before executing its step — do not rely on a paraphrase of it.
+Write a one-entry batch file at `work/single-entry-batch.yaml` with
+`- {name: "$ARGUMENTS", kind: product}`, then
+`python scripts/batch_state.py init work/single-entry-batch.yaml` (idempotent
+— preserves progress if this is a resume after a cutoff) and
+`python scripts/batch_state.py next`. Advance through the reported stage
+one at a time, dispatching the matching subagent and marking progress
+after each, exactly as `/add-mission` step 1 does:
 
-1. `agent/prompts/gather.md` — research `$ARGUMENTS` as a product. Per that
-   file's "What to record" section, make sure the gathered facts identify
-   which mission(s) it derives from (`source_missions`) — a derived or
-   multi-source product typically cites two or more.
-2. `agent/prompts/extract.md` — map the raw facts onto
-   `schema/product.schema.json` only (this command never produces a mission
-   entry). As `extract.md` says, leave `review_status` unset at this
-   stage — it is set in step 4 below, only after independent verification.
-3. `agent/prompts/translate.md` — rewrite the free-text fields into plain
-   language per `agent/style-guide.md`.
+1. `pending` → dispatch **`rs-gatherer`** (follows `agent/prompts/gather.md`)
+   with `$ARGUMENTS` and output path `work/<slug>/facts.md`; per that
+   file's "What to record" section, the gathered facts must identify which
+   mission(s) this derives from (`source_missions`) — a derived or
+   multi-source product typically cites two or more. Then
+   `python scripts/batch_state.py mark "$ARGUMENTS" gathered`.
+2. `gathered` → dispatch **`rs-extractor`** (follows `agent/prompts/extract.md`)
+   with input `work/<slug>/facts.md`, told explicitly this is a **product**,
+   output path `work/<slug>/draft.yaml` — `extract.md` maps facts onto
+   `schema/product.schema.json` only; this command never produces a mission
+   entry, and leaves `review_status` unset (step 4 below sets it, only
+   after independent verification). Then read just the draft's `id:` line
+   and run `python scripts/batch_state.py mark "$ARGUMENTS" extracted --id <id>`.
+3. `extracted` → dispatch **`rs-translator`** (follows `agent/prompts/translate.md`
+   and `agent/style-guide.md`) with input `work/<slug>/draft.yaml`, output
+   path `work/<slug>/translated.yaml`. Then
+   `python scripts/batch_state.py mark "$ARGUMENTS" translated`.
 
-The result is one translated draft product YAML.
+Do not read `facts.md`/`draft.yaml`/`translated.yaml` yourself — the
+subagents read and write them; you only pass paths. The result is one
+translated draft product YAML.
 
 ## 2. Confirm every source mission already exists
 
@@ -48,17 +74,18 @@ that's already tracked under a different slug than the one it just guessed
 (e.g. it wrote `landsat-7` when the real file is
 `data/missions/landsat-7-etm.yaml`) would otherwise look falsely "missing."
 Before checking existence, resolve each id in the draft's `source_missions`
-against every file already in `data/missions/` by its `id` field (an exact
-slug match), its `name` field, and its `aliases` field if it has one (a
-close match on the mission's actual name or a known alternate name) — not
-filename text alone, the same approach `find-new-missions.md`'s step 2 takes
-for `id`/`name`. If a source mission resolves to an existing file under
-a different id than the draft guessed, rewrite that entry in
-`source_missions` to the file's real `id`, and note the correction in the PR
-body (step 7) so the reviewer sees it was resolved, not silently dropped.
-If more than one existing mission plausibly matches and it's genuinely
-unclear which one is meant, don't guess — ask the user to confirm which
-mission before continuing.
+by running `python scripts/list_entries.py --resolve "<the guessed id or
+name>" --kind missions` — it matches against every mission's `id` field (an
+exact slug match), `name` field, and `aliases` (a close match on the
+mission's actual name or a known alternate name), the same free,
+token-free lookup `find-new-missions.md`'s step 2 uses, rather than reading
+every file in `data/missions/` yourself. If a source mission resolves to an
+existing file under a different id than the draft guessed, rewrite that
+entry in `source_missions` to the file's real `id`, and note the correction
+in the PR body (step 7) so the reviewer sees it was resolved, not silently
+dropped. If more than one existing mission plausibly matches and it's
+genuinely unclear which one is meant, don't guess — ask the user to confirm
+which mission before continuing.
 
 Only after that resolution pass, check that every remaining id in
 `source_missions` has a matching `data/missions/<id>.yaml` file. A product
@@ -77,32 +104,19 @@ The verify step must **not** run in this same conversation, for the same
 reason `/add-mission` requires it: you just researched and wrote the draft,
 so you are anchored on your own reading of the sources.
 
-Use your subagent-dispatch tool to launch a **new** agent with no access to
-this conversation. Give it **only**:
+Dispatch **`rs-verifier`** (follows `agent/prompts/verify.md` and the
+`agent/style-guide.md` evidence rules it references) with input
+`work/<slug>/translated.yaml` and output path `work/<slug>/flags.md`.
+Invoking this agent always starts a fresh instance with no access to this
+conversation, which is exactly the independence `verify.md` requires — give
+it nothing beyond the two file paths; do not pass it the gather notes, the
+raw-facts list, the extract or translate reasoning, or your own summary of
+what the sources say.
 
-- the translated draft product YAML (which includes its `sources` list of
-  `{id, url, title, accessed}` entries), and
-- an instruction to read and follow `agent/prompts/verify.md` (and the
-  `agent/style-guide.md` evidence rules it references) and return the
-  unmodified draft plus its flagged-fields list.
-
-Do **not** pass it the gather notes, the raw-facts list, the extract or
-translate reasoning, or your own summary of what the sources say. A suitable
-prompt is:
-
-> Read `agent/prompts/verify.md` and follow it exactly. Here is the draft
-> YAML entry to verify (its `sources` list is included). Re-open every
-> source URL yourself. Do not edit any field value. Return the flagged-fields
-> list in the format `verify.md` specifies, or say explicitly "No flags —
-> all cited facts confirmed against their sources."
->
-> ```yaml
-> <the translated draft product YAML>
-> ```
-
-Keep the verify subagent's flagged-fields list verbatim for the PR in step 7.
-If it edited field values anyway, discard its edits and use your translated
-draft unchanged.
+Once it returns, run `python scripts/batch_state.py mark "$ARGUMENTS" verified`
+and read `work/<slug>/flags.md` — this flagged-fields list is what you keep
+verbatim for the PR in step 7. If the verifier edited field values anyway,
+discard its edits and use your translated draft unchanged.
 
 If you have no way to launch a separate agent, do **not** fall back to
 running `verify.md` yourself in this conversation and do not mark the entry
@@ -120,19 +134,24 @@ PR description (step 7) so the human reviewer resolves it — this matches
 `verify.md`'s "flag, don't fix" rule.
 
 Write the file to `data/products/<id>.yaml`, using the `id` field
-(lowercase kebab-case slug) as the filename stem.
+(lowercase kebab-case slug) as the filename stem. Then
+`python scripts/batch_state.py mark "$ARGUMENTS" written`.
 
 ## 5. Link the new product into its source mission(s)
 
-For **every** id in the new product's `source_missions`, open
-`data/missions/<id>.yaml` and add the new product's id to that mission's
-`products` array if it is not already present. Create the `products` array
-if the mission file doesn't have one yet. Append the id rather than
-reordering or otherwise reformatting the rest of the file — this is a small,
-reviewable edit to an existing entry, not a rewrite of it. Change nothing
-else in the mission file: in particular, leave its `last_verified`,
-`verified_by`, and `review_status` exactly as they were — this product's
-verification does not re-verify the mission's own content.
+For **every** id in the new product's `source_missions`, run:
+
+```bash
+python scripts/link_product.py <product-id> <mission-id-1> [<mission-id-2> ...]
+```
+
+This appends the new product's id to each mission's `products` array
+(creating the array if the mission file doesn't have one yet). Append the id rather than
+reordering or otherwise reformatting the rest of the file — it's a small,
+reviewable line-level edit, and it leaves `last_verified`, `verified_by`,
+and `review_status` exactly as they were, since this product's
+verification does not re-verify the mission's own content. See the
+script's own docstring for exactly how it edits the file.
 
 This keeps the `products` ↔ `source_missions` link bidirectional, the same
 way `/add-mission` keeps it when a mission's own products are added
@@ -156,17 +175,18 @@ not silently invent data to satisfy validation — if a required field is only
 satisfiable by a guess, leave it `"unknown"`/`null` as `extract.md`
 specifies. If an error can't be resolved without fabricating data, stop here
 and report the unresolved validation error to the user instead of opening a
-PR.
+PR (leave the entry at `written` in the ledger rather than marking it
+`validated`). Once it passes:
+`python scripts/batch_state.py mark "$ARGUMENTS" validated`.
 
 ## 7. Open a PR
-
-Once validation passes:
 
 ```bash
 git checkout -b add-product/<id>
 git add data/products/<id>.yaml
 git add data/missions/<source-mission-id-1>.yaml   # one `git add` per mission file touched in step 5
 git commit -m "feat: add <name> product entry"
+python scripts/batch_state.py mark "$ARGUMENTS" committed
 git push -u origin add-product/<id>
 gh pr create --title "Add <name>" --body "<summary>"
 ```

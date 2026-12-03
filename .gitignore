@@ -1,5 +1,6 @@
 site/dist/
 exports/
+work/
 __pycache__/
 *.pyc
 .venv/

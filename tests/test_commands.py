@@ -6,16 +6,17 @@ REPO_ROOT = Path(__file__).resolve().parent.parent
 COMMANDS_DIR = REPO_ROOT / ".claude" / "commands"
 
 
-@pytest.mark.parametrize(
-    "name",
-    [
-        "add-mission.md",
-        "add-product.md",
-        "update-mission.md",
-        "find-new-missions.md",
-        "refresh-stale.md",
-    ],
-)
+ALL_COMMANDS = [
+    "add-mission.md",
+    "add-product.md",
+    "update-mission.md",
+    "find-new-missions.md",
+    "refresh-stale.md",
+    "run-batch.md",
+]
+
+
+@pytest.mark.parametrize("name", ALL_COMMANDS)
 def test_command_has_description_frontmatter(name):
     text = (COMMANDS_DIR / name).read_text()
     assert text.startswith("---\n") and "description:" in text
@@ -43,12 +44,55 @@ def test_command_has_description_frontmatter(name):
         ("update-mission.md", ["gather.md", "verify.md", "scripts/validate.py"]),
         ("find-new-missions.md", ["gather.md"]),
         ("refresh-stale.md", ["update-mission", "last_verified"]),
+        (
+            "run-batch.md",
+            [
+                "rs-gatherer",
+                "rs-extractor",
+                "rs-translator",
+                "rs-verifier",
+                "scripts/batch_state.py",
+                "scripts/validate.py",
+                "scripts/link_product.py",
+            ],
+        ),
     ],
 )
 def test_command_references_required_files(name, must_reference):
     text = (COMMANDS_DIR / name).read_text()
     for ref in must_reference:
         assert ref in text
+
+
+@pytest.mark.parametrize(
+    "name",
+    ["add-mission.md", "add-product.md", "update-mission.md", "refresh-stale.md", "run-batch.md"],
+)
+def test_orchestrator_commands_run_on_a_cheap_model(name):
+    """These commands dispatch the actual research to subagents and do no
+    research themselves, so they should run on the cheapest model rather
+    than the (potentially expensive) default — pinned so a future edit
+    doesn't silently drop the `model:` frontmatter and re-inflate cost."""
+    text = (COMMANDS_DIR / name).read_text()
+    assert "model: haiku" in text
+
+
+def test_find_new_missions_uses_a_research_capable_model():
+    """Unlike the orchestrator commands, find-new-missions does its own
+    research (it has no dedicated subagent), so it needs a model capable of
+    that judgment rather than the cheapest available one."""
+    text = (COMMANDS_DIR / "find-new-missions.md").read_text()
+    assert "model: sonnet" in text
+
+
+@pytest.mark.parametrize(
+    "name",
+    ["add-mission.md", "add-product.md", "update-mission.md", "refresh-stale.md", "run-batch.md"],
+)
+def test_orchestrator_commands_checkpoint_via_batch_state(name):
+    text = (COMMANDS_DIR / name).read_text()
+    assert "scripts/batch_state.py" in text
+    assert "mark" in text
 
 
 def test_add_product_step_headings_are_present_and_in_order():

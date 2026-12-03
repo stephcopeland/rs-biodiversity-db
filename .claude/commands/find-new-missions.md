@@ -1,5 +1,6 @@
 ---
 description: Discovery-only sweep for candidate missions/products not yet in the database
+model: sonnet
 ---
 
 Run a discovery-only sweep for missions and products relevant to wildlife
@@ -38,12 +39,14 @@ detection)? Discard candidates with no plausible ecological use.
 
 ## 2. Filter against existing entries
 
-List every file already present in `data/missions/` (by `id` and `name`,
-reading each file's frontmatter fields, not just the filename) and exclude
-any candidate that already has an entry there. A candidate whose *mission*
-already exists but whose *product* doesn't (e.g. a new product derived from
-an already-tracked mission) should still be reported — note it as "new
-product for existing mission `<id>`".
+Run `python scripts/list_entries.py` (or `--resolve "<candidate name>"` per
+candidate) rather than reading every file in `data/missions/` yourself —
+it lists every existing mission/product's `id`, `name`, and `aliases` for
+free, with no tokens spent reading full entry files. Exclude any candidate
+that resolves to an existing mission by id, name, or alias. A candidate
+whose *mission* already exists but whose *product* doesn't (e.g. a new
+product derived from an already-tracked mission) should still be
+reported — note it as "new product for existing mission `<id>`".
 
 ## 3. Report
 

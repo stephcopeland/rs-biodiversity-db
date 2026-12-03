@@ -207,6 +207,56 @@ refreshed using the same steps as `/update-mission`, and a PR is opened per
 entry (or one combined PR for everything confirmed in the run, if you
 prefer) listing what changed and why for each.
 
+## 8. Adding several entries at once, and resuming after a token cutoff: `/run-batch`
+
+If you're adding a batch of entries at once (the ~50-entry first release, or
+any later round of additions), list them in a YAML file under `batches/`
+(see `batches/batch-1.yaml` for the shape: one `{name, kind}` per entry,
+plus `depends_on: [<mission name>]` on a product that derives from a
+mission earlier in the same file) and run:
+
+```
+/run-batch batches/<your-batch-file>.yaml
+```
+
+This runs the same gather → extract → translate → verify pipeline as
+`/add-mission`/`/add-product`, one entry at a time, committing each entry to
+the current branch as soon as it validates, and opens a single PR once the
+whole batch is done.
+
+**If an API token allotment runs out partway through a batch** (or the run
+is interrupted for any other reason), nothing is lost beyond the one step
+in progress when it stopped. `/run-batch`, `/add-mission`, `/add-product`,
+`/update-mission`, and `/refresh-stale` all checkpoint their progress to
+`work/batch-state.yaml` after every pipeline step (gather, extract,
+translate, verify), and every entry already committed to the branch stays
+committed. Once your token allotment has refilled, just run the exact same
+command again:
+
+```
+/run-batch batches/<your-batch-file>.yaml
+```
+
+It re-reads `work/batch-state.yaml`, skips every step that already finished
+(it checks the actual files in `work/`, not just what the ledger claims, so
+a step that was cut off mid-write gets redone rather than silently treated
+as done), and continues from there — including the PR step, if every entry
+had already been committed when the cutoff happened.
+
+The pipeline's four research steps also run on different models to control
+cost: gathering and translating run on a mid-tier model, the mechanical
+schema-mapping step runs on the cheapest available model, and the
+orchestrating command itself (the one reading this file's instructions and
+dispatching the others) also runs on the cheapest model, since it does no
+research of its own. Only the independent verifier and the `/find-new-missions`
+research sweep need a model capable enough to judge sources on their own.
+You can check or change which model each step uses in `.claude/agents/*.md`
+(the `model:` field) and each command's own frontmatter.
+
+`python scripts/batch_state.py status` shows you where every entry in the
+current `work/batch-state.yaml` currently stands, if you want to check
+progress without waiting for `/run-batch` to report it.
+
 ## Reviewing the diff before merging
 
 Whichever command you ran, review the PR it opens like any other:

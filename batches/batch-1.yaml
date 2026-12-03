@@ -1,0 +1,61 @@
+# First-release batch 2: the next ~10 entries toward the ~50-entry first
+# release (GEDI — 1 mission + 3 products — already landed in batch 1 /
+# PR #1). Picked for platform/proxy/environment/status/cost spread per the
+# design doc's "Initial population" section.
+#
+# Run with: /run-batch batches/batch-1.yaml
+#
+# `depends_on` on a product entry lists the *name* of the mission(s) it
+# derives from, exactly as that mission's `name` appears in this same file
+# (or, for a mission not in this batch at all, its real name/id already in
+# data/missions/ — scripts/batch_state.py treats a dependency with no
+# matching row in this batch as already satisfied and leaves
+# scripts/validate.py to catch a genuinely missing mission).
+
+- name: Sentinel-2
+  kind: mission
+  # constellation, multispectral, free_open — vegetation_condition, land_cover_change
+
+- name: Landsat 8/9
+  kind: mission
+  # constellation, multispectral, free_open — vegetation_condition, land_cover_change
+
+- name: Sentinel-1
+  kind: mission
+  # constellation, radar — all-weather habitat/disturbance signal; marine via sea ice/ocean roughness
+
+- name: Landsat 5 TM
+  kind: mission
+  # decommissioned, older-generation sensor (design doc's own-entry rule) — historical land-cover change baseline
+
+- name: Suomi NPP VIIRS
+  kind: mission
+  # satellite, thermal/multispectral/night-lights — human_disturbance via night lights, fire
+
+- name: PlanetScope
+  kind: mission
+  # commercial constellation, multispectral, high revisit/resolution
+
+- name: NEON Airborne Observation Platform
+  kind: mission
+  # airborne program, hyperspectral + lidar + RGB, research_access — habitat_structure, direct_detection
+
+- name: Black Marble Nighttime Lights
+  kind: product
+  depends_on:
+    - Suomi NPP VIIRS
+  # human_disturbance / night_lights product derived from VIIRS
+
+- name: Hansen Global Forest Change
+  kind: product
+  depends_on:
+    - Landsat 8/9
+    - Landsat 5 TM
+  # multi-source land_cover_change product named explicitly in the design doc
+
+- name: ESA WorldCover
+  kind: product
+  depends_on:
+    - Sentinel-1
+    - Sentinel-2
+  # multi-source land_cover product named explicitly in the design doc

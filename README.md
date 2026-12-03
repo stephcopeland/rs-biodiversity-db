@@ -36,15 +36,23 @@ changes. See [CONTRIBUTING.md](CONTRIBUTING.md) for how to run it.
   background on remote-sensing jargon and processing-level conventions used
   throughout the database.
 - **`scripts/`** — `validate.py` (schema and cross-reference validation),
-  `export.py` (generates CSV/Excel from the YAML data), and `build_site.py`
-  (generates the static browsable site).
+  `export.py` (generates CSV/Excel from the YAML data), `build_site.py`
+  (generates the static browsable site), `batch_state.py` (tracks per-entry
+  pipeline progress so a research run can resume after an interruption),
+  and `list_entries.py`/`find_stale.py`/`link_product.py` (token-free
+  lookups the research agent uses instead of re-reading `data/` itself).
 - **`site/`** — the static site's source (`site/src/`) and, once built, its
   output (`site/dist/`, not checked in).
 - **`agent/`** — the prompts and style guide the Claude Code commands follow
   when researching, drafting, and verifying entries.
-- **`.claude/commands/`** — the five Claude Code slash commands
+- **`.claude/agents/`** — the four model-tiered subagents
+  (`rs-gatherer`, `rs-extractor`, `rs-translator`, `rs-verifier`) that run
+  the research pipeline's steps, each on the cheapest model suited to it.
+- **`.claude/commands/`** — the six Claude Code slash commands
   (`/add-mission`, `/add-product`, `/update-mission`, `/find-new-missions`,
-  `/refresh-stale`) that drive the research workflow.
+  `/refresh-stale`, `/run-batch`) that drive the research workflow.
+- **`batches/`** — batch files listing several entries to add in one
+  `/run-batch` run, e.g. toward the ~50-entry first release.
 - **`.github/workflows/`** — CI that validates every pull request and, on
   merge to `main`, exports and publishes the site to GitHub Pages.
 
