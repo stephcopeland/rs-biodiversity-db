@@ -1,0 +1,178 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://example.org/schema/product.schema.json",
+  "title": "Product",
+  "description": "Schema for a single derived data product entry (data/products/*.yaml). The wildlife_proxies field is only type/shape checked here; its values are validated against the growable schema/vocab.yaml by the Python validator (Task 5), not by this schema.",
+  "type": "object",
+  "required": [
+    "id",
+    "name",
+    "source_missions",
+    "producer",
+    "summary",
+    "provider_level_label",
+    "normalized_level",
+    "status",
+    "status_date",
+    "formats",
+    "wildlife_proxies",
+    "resolution",
+    "revisit",
+    "coverage",
+    "ready_to_use",
+    "access",
+    "sources",
+    "last_verified",
+    "verified_by",
+    "review_status"
+  ],
+  "properties": {
+    "id": {
+      "type": "string",
+      "pattern": "^[a-z0-9-]+$"
+    },
+    "name": {
+      "type": "string"
+    },
+    "source_missions": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "string"
+      }
+    },
+    "producer": {
+      "type": "string"
+    },
+    "summary": {
+      "type": "string"
+    },
+    "provider_level_label": {
+      "type": "string"
+    },
+    "normalized_level": {
+      "type": "string",
+      "enum": ["L0", "L1", "L2", "L3", "L4", "NA"]
+    },
+    "status": {
+      "type": "string",
+      "enum": ["released", "provisional", "in_development", "planned"]
+    },
+    "status_date": {
+      "type": "string"
+    },
+    "formats": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "string"
+      }
+    },
+    "wildlife_proxies": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "string"
+      }
+    },
+    "resolution": {
+      "type": "object",
+      "required": ["value_m", "tier", "plain_text"],
+      "properties": {
+        "value_m": {
+          "type": ["number", "null"]
+        },
+        "tier": {
+          "type": "string",
+          "enum": ["sub_meter", "meter_to_ten", "ten_to_hundred", "hundred_to_km", "over_km"]
+        },
+        "plain_text": {
+          "type": "string"
+        }
+      }
+    },
+    "revisit": {
+      "type": "object",
+      "required": ["value_days", "plain_text"],
+      "properties": {
+        "value_days": {
+          "type": ["number", "null"]
+        },
+        "plain_text": {
+          "type": "string"
+        }
+      }
+    },
+    "coverage": {
+      "type": "object",
+      "required": ["type", "regions"],
+      "properties": {
+        "type": {
+          "type": "string",
+          "enum": ["global", "regional", "tasking", "campaign"]
+        },
+        "regions": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "ready_to_use": {
+      "type": "boolean"
+    },
+    "access": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "required": ["portal", "url", "method"],
+        "properties": {
+          "portal": {
+            "type": "string"
+          },
+          "url": {
+            "type": "string"
+          },
+          "method": {
+            "type": "string",
+            "enum": ["web_download", "api", "gee", "planetary_computer", "cloud_bucket", "other"]
+          }
+        }
+      }
+    },
+    "sources": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "required": ["id", "url", "title", "accessed"],
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "url": {
+            "type": "string"
+          },
+          "title": {
+            "type": "string"
+          },
+          "accessed": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "last_verified": {
+      "type": "string"
+    },
+    "verified_by": {
+      "type": "string"
+    },
+    "review_status": {
+      "type": "string",
+      "enum": ["agent-verified", "human-reviewed", "human-fact-checked"]
+    }
+  }
+}
