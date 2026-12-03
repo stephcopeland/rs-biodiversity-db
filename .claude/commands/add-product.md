@@ -35,7 +35,7 @@ file before executing its step — do not rely on a paraphrase of it.
 2. `agent/prompts/extract.md` — map the raw facts onto
    `schema/product.schema.json` only (this command never produces a mission
    entry). As `extract.md` says, leave `review_status` unset at this
-   stage — it is set in step 3 below, only after independent verification.
+   stage — it is set in step 4 below, only after independent verification.
 3. `agent/prompts/translate.md` — rewrite the free-text fields into plain
    language per `agent/style-guide.md`.
 
@@ -48,13 +48,17 @@ that's already tracked under a different slug than the one it just guessed
 (e.g. it wrote `landsat-7` when the real file is
 `data/missions/landsat-7-etm.yaml`) would otherwise look falsely "missing."
 Before checking existence, resolve each id in the draft's `source_missions`
-against every file already in `data/missions/` by **both** its `id` field
-(an exact slug match) **and** its `name`/`aliases` fields (a close match on
-the mission's actual name) — the same way `agent/prompts/gather.md`'s source
-hierarchy and `find-new-missions.md`'s step 2 treat a mission as "the same
-one" even when the slug text doesn't match exactly. If a source mission
-resolves to an existing file under a different id than the draft guessed,
-rewrite that entry in `source_missions` to the file's real `id`.
+against every file already in `data/missions/` by its `id` field (an exact
+slug match), its `name` field, and its `aliases` field if it has one (a
+close match on the mission's actual name or a known alternate name) — not
+filename text alone, the same approach `find-new-missions.md`'s step 2 takes
+for `id`/`name`. If a source mission resolves to an existing file under
+a different id than the draft guessed, rewrite that entry in
+`source_missions` to the file's real `id`, and note the correction in the PR
+body (step 7) so the reviewer sees it was resolved, not silently dropped.
+If more than one existing mission plausibly matches and it's genuinely
+unclear which one is meant, don't guess — ask the user to confirm which
+mission before continuing.
 
 Only after that resolution pass, check that every remaining id in
 `source_missions` has a matching `data/missions/<id>.yaml` file. A product
@@ -96,7 +100,7 @@ prompt is:
 > <the translated draft product YAML>
 > ```
 
-Keep the verify subagent's flagged-fields list verbatim for the PR in step 6.
+Keep the verify subagent's flagged-fields list verbatim for the PR in step 7.
 If it edited field values anyway, discard its edits and use your translated
 draft unchanged.
 
