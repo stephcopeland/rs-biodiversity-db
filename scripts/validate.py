@@ -9,8 +9,10 @@ Checks performed for every mission/product file:
       and products)/sensor_types (missions) values are all real keys in
       schema/vocab.yaml
   (d) cross references: every mission `products` id exists among the
-      loaded products, and every product `source_missions` id exists
-      among the loaded missions
+      loaded products, every product `source_missions` id exists among
+      the loaded missions, and the link is bidirectional in both
+      directions (a mission's `products` id must itself list that
+      mission in its `source_missions`, and vice versa)
   (e) `id` uniqueness within missions and within products
   (f) source references: every `example_uses[].source_id` (when present)
       names an id in that same entry's own `sources[].id` list
@@ -146,6 +148,13 @@ def validate_all(
     missions = _load_entries(missions_dir, errors)
     products = _load_entries(products_dir, errors)
 
+    mission_products = {
+        entry.get("id"): set(entry.get("products") or []) for entry, _ in missions
+    }
+    product_source_missions = {
+        entry.get("id"): set(entry.get("source_missions") or []) for entry, _ in products
+    }
+
     mission_ids = set()
     for entry, path in missions:
         if entry.get("id") in mission_ids:
@@ -176,10 +185,17 @@ def validate_all(
         errors.extend(_check_vocab_field(entry, path, "sensor_types", sensor_type_keys))
         errors.extend(_check_source_ids(entry, path))
 
+        mission_id = entry.get("id")
         for product_id in entry.get("products", []) or []:
             if product_id not in product_ids:
                 errors.append(
                     f"{path}: references unknown product id '{product_id}' in 'products'"
+                )
+            elif mission_id not in product_source_missions.get(product_id, set()):
+                errors.append(
+                    f"{path}: lists product '{product_id}' in 'products', but that "
+                    f"product's own 'source_missions' does not list this mission "
+                    f"('{mission_id}') back"
                 )
 
     for entry, path in products:
@@ -194,10 +210,17 @@ def validate_all(
         errors.extend(_check_vocab_field(entry, path, "wildlife_proxies", wildlife_proxy_keys))
         errors.extend(_check_source_ids(entry, path))
 
+        product_id = entry.get("id")
         for mission_id in entry.get("source_missions", []) or []:
             if mission_id not in mission_ids:
                 errors.append(
                     f"{path}: references unknown mission id '{mission_id}' in 'source_missions'"
+                )
+            elif product_id not in mission_products.get(mission_id, set()):
+                errors.append(
+                    f"{path}: lists mission '{mission_id}' in 'source_missions', but "
+                    f"that mission's own 'products' does not list this product "
+                    f"('{product_id}') back"
                 )
 
     return errors

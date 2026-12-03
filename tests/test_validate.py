@@ -111,6 +111,31 @@ def test_malformed_yaml_reports_clean_error_instead_of_crashing(
     assert filename in matching[0]
 
 
+def test_product_not_listed_in_its_source_missions_products_is_rejected(tmp_path):
+    """A product whose source_missions names a real mission, but that mission's
+    own products list doesn't name the product back, is a broken bidirectional
+    link (e.g. /add-product's step-5 linking was skipped or botched)."""
+    missions_dir = tmp_path / "missions"
+    products_dir = tmp_path / "products"
+    missions_dir.mkdir()
+    products_dir.mkdir()
+
+    mission_text = (FIXTURES / "valid" / "missions" / "test-sat.yaml").read_text()
+    mission_text = mission_text.replace("products:\n  - test-sat-product\n", "products: []\n")
+    (missions_dir / "test-sat.yaml").write_text(mission_text)
+    shutil.copy(
+        FIXTURES / "valid" / "products" / "test-sat-product.yaml",
+        products_dir / "test-sat-product.yaml",
+    )
+
+    errors = validate_all(missions_dir, products_dir, VOCAB, MISSION_SCHEMA, PRODUCT_SCHEMA)
+
+    assert errors != []
+    assert any(
+        "test-sat-product" in e and "test-sat" in e and "products" in e for e in errors
+    )
+
+
 def test_malformed_yaml_does_not_hide_other_files_errors(tmp_path):
     """A broken file is reported, and the remaining valid files are still checked."""
     missions_dir = tmp_path / "missions"

@@ -114,14 +114,16 @@ attention — or says explicitly that nothing was flagged. Entries are marked
 flagged fields don't block the PR, but they are listed prominently in it for
 you to resolve.
 
-## 4. Adding a derived or multi-source product: `/add-product`
+## 4. Adding a product for an existing mission: `/add-product`
 
-`/add-mission` always produces a mission entry (plus any of that mission's
-own products). Some of the most-used products, though, aren't any single
-mission's own output — they're built from several missions, or by a third
-party. Examples: Hansen Global Forest Change, ESA WorldCover, Harmonized
-Landsat Sentinel-2 (HLS), or a GEDI+Landsat canopy height map. For one of
-these, run:
+`/add-mission` always produces a *new* mission entry (plus any of that
+mission's own products). Use `/add-product` instead whenever the product's
+source mission(s) are already in `data/missions/` — that covers both a
+derived/multi-source product that isn't any single mission's own output
+(e.g. Hansen Global Forest Change, ESA WorldCover, Harmonized Landsat
+Sentinel-2, a GEDI+Landsat canopy height map) and a new product of a mission
+that's already tracked (e.g. a newly released processing level for a
+mission already in the database). Run:
 
 ```
 /add-product <name or URL>
@@ -133,14 +135,19 @@ separate, fresh verifier subagent), but only ever produces a product entry —
 never a new mission entry.
 
 Every product has to derive from mission(s) already in the database: the
-command checks each id in the draft's `source_missions` against
-`data/missions/`, and if one is missing, it stops and tells you to run
-`/add-mission <name>` for that mission first rather than inventing one or
-silently dropping it. Once the product entry passes validation, the command
-also edits every one of its source missions' `data/missions/<id>.yaml` files
-to add the new product's id to that mission's `products` list — this is a
-small, reviewable addition to an existing file, not a rewrite of it — so the
-link between a mission and its products stays bidirectional both ways.
+command resolves each id in the draft's `source_missions` against the
+`id`, `name`, and `aliases` of every file in `data/missions/` (so a mission
+tracked under a different slug than the draft guessed still resolves
+correctly), and only if a mission genuinely isn't there does it stop and
+tell you to run `/add-mission <name>` for it first — it doesn't invent a
+mission or silently drop the missing id. After writing the product entry,
+the command also edits every one of its source missions'
+`data/missions/<id>.yaml` files to add the new product's id to that
+mission's `products` list — a small, reviewable addition to an existing
+file, not a rewrite of it, and leaving everything else in that file
+untouched — and then validates everything together.
+`scripts/validate.py` checks this link holds in both directions, so a
+skipped or incomplete edit won't pass silently.
 
 The PR it opens includes both the new product file and every mission file it
 edited, with the same flagged-fields and `review_status: agent-verified`
