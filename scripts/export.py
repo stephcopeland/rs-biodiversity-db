@@ -40,7 +40,15 @@ LIST_SEPARATOR = "; "
 
 
 def _stringify_item(item):
-    """Render a single list item as a string for joining."""
+    """Render a single list item as a string for joining.
+
+    Only one level of dict values is handled (`f"{k}: {v}"`): if a dict
+    value were ever `None` or itself a nested dict/list, it would render
+    as Python's literal (`None`, `{...}`, `[...]`) rather than being
+    recursively flattened. Not an issue for the current mission/product
+    schemas, where list-of-dict fields (providers, access, sources) only
+    ever hold scalar values.
+    """
     if isinstance(item, dict):
         return ", ".join(f"{k}: {v}" for k, v in item.items())
     return str(item)
