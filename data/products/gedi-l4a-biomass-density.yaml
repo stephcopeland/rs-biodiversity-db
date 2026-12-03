@@ -17,7 +17,7 @@ summary: >-
 provider_level_label: "Level 4A (GEDI04_A)"
 normalized_level: L4
 status: released
-status_date: "2026-09-02"
+status_date: "2026-06-05"
 formats:
   - HDF5
 wildlife_proxies:
@@ -72,3 +72,13 @@ notes: >-
   release as Version 3 with data through 2026. The GEE mirror may lag the
   authoritative ORNL DAAC release; a human reviewer may want to confirm
   whether GEE has since updated to V3 before relying on it for current data.
+  status_date (2026-06-05) reflects the ORNL DAAC revision-history table's
+  most recent entry for the currently released version (V3): an algorithm
+  update ("updated footprint prediction models with GEDI's Forest Structure
+  and Biomass Database," including bias reduction, expanded training data,
+  new quality flags, and removal of algorithm setting groups 3/6). This is
+  distinct from two other dates on the same page that could be mistaken for
+  it: V3's most recent *new-granule data release* was 2025-09-02 (mission
+  weeks 281-343), and the page's "Documentation Revision Date" header
+  (2026-09-02) reflects only when the guide text itself was last edited, not
+  a data or algorithm change.
