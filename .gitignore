@@ -1,6 +1,7 @@
 site/dist/
 exports/
 work/
+graphify-out/
 __pycache__/
 *.pyc
 .venv/
