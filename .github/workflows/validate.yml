@@ -21,3 +21,6 @@ jobs:
 
       - name: Run test suite
         run: pytest
+
+      - name: Run site JS tests
+        run: node --test site/test/
