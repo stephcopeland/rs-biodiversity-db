@@ -21,6 +21,16 @@ def test_build_dataframes_flattens_list_fields():
     )
 
 
+def test_build_dataframes_adds_mission_info_columns_to_products():
+    missions = load_missions(FIXTURES / "valid" / "missions")
+    products = load_products(FIXTURES / "valid" / "products")
+    _, products_df = build_dataframes(missions, products)
+    prow = products_df.loc[products_df.id == "test-sat-product"].iloc[0]
+    assert prow["mission_names"] == "Test Satellite Mission"
+    assert prow["mission_platform_types"] == "satellite"
+    assert prow["mission_statuses"] == "operational"
+
+
 def test_build_dataframes_flattens_nested_objects():
     missions = load_missions(FIXTURES / "valid" / "missions")
     products = load_products(FIXTURES / "valid" / "products")
@@ -75,7 +85,7 @@ def test_write_exports_creates_three_files(tmp_path):
     import openpyxl
 
     wb = openpyxl.load_workbook(tmp_path / "rs_biodiversity_db.xlsx")
-    assert wb.sheetnames == ["Missions", "Products"]
+    assert wb.sheetnames == ["Products", "Missions"]
 
     import pandas as pd
 

@@ -14,8 +14,9 @@ Checks performed for every mission/product file:
       directions (a mission's `products` id must itself list that
       mission in its `source_missions`, and vice versa)
   (e) `id` uniqueness within missions and within products
-  (f) source references: every `example_uses[].source_id` (when present)
-      names an id in that same entry's own `sources[].id` list
+  (f) source references: every `example_uses[].source_id` and
+      `limitations[].source_id` (when present) names an id in that same
+      entry's own `sources[].id` list
 
 Files that are empty, comment-only, not a YAML mapping, or not parseable
 YAML are reported as readable errors rather than crashing the validator.
@@ -80,26 +81,27 @@ def _load_entries(dir_path: Path, errors: list[str]) -> list[tuple[dict, Path]]:
 
 
 def _check_source_ids(entry: dict, path: Path) -> list[str]:
-    """Every example_uses[].source_id must name an id in the entry's own sources."""
+    """Every example_uses[]/limitations[].source_id must name an id in the entry's own sources."""
     errors = []
     sources = entry.get("sources") or []
     source_ids = {
         s.get("id") for s in sources if isinstance(s, dict) and s.get("id") is not None
     }
-    example_uses = entry.get("example_uses") or []
-    if not isinstance(example_uses, list):
-        return errors
-    for index, use in enumerate(example_uses):
-        if not isinstance(use, dict):
+    for field in ("example_uses", "limitations"):
+        items = entry.get(field) or []
+        if not isinstance(items, list):
             continue
-        source_id = use.get("source_id")
-        if source_id is None:
-            continue
-        if source_id not in source_ids:
-            errors.append(
-                f"{path}: example_uses[{index}].source_id '{source_id}' does not match "
-                f"any id in this entry's own 'sources' list"
-            )
+        for index, item in enumerate(items):
+            if not isinstance(item, dict):
+                continue
+            source_id = item.get("source_id")
+            if source_id is None:
+                continue
+            if source_id not in source_ids:
+                errors.append(
+                    f"{path}: {field}[{index}].source_id '{source_id}' does not match "
+                    f"any id in this entry's own 'sources' list"
+                )
     return errors
 
 

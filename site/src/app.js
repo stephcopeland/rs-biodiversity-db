@@ -1,16 +1,17 @@
 // Plain ES6, no framework, no build step. Loaded directly via <script src="app.js">.
 //
 // Fetches data.json (written by scripts/build_site.py) and renders a
-// filterable table of missions, each joined with its linked products.
+// filterable table of PRODUCTS, each joined with its source mission(s).
+// Products are the primary row because they're what an ecologist actually
+// wants to use; the mission (platform, status, dates) is shown as general
+// context in its own column.
 //
-// Filtering model (per the design spec): the wildlife-proxy, resolution-tier,
-// and revisit filters run on PRODUCTS, not on the mission's own summary tags.
-// A mission is shown only if at least one of its linked products satisfies
-// all of the active product-level filters at once. This stops a mission from
-// matching e.g. "human disturbance at 10-100 m" just because one product is
-// tagged human_disturbance (at 2 km) and a different product is 25 m.
-// Platform type, status, environment, and cost tier describe the mission
-// itself and are checked against the mission record.
+// Filtering model: wildlife-proxy, resolution, revisit, and availability
+// filters check the product itself directly. Platform type, status, and
+// environment describe the mission, so a product matches an active
+// mission-level filter if at least one of its source missions satisfies
+// ALL active mission-level filters together (mirrors the old product-level
+// matching rule, just from the other direction).
 
 // Fixed JSON-Schema enums (schema/mission.schema.json / schema/product.schema.json).
 // These values are hardcoded here because they are fixed by the schema, unlike
@@ -43,10 +44,8 @@ const ENVIRONMENTS = [
   { key: "marine", label: "Marine" },
 ];
 
-const COST_TIERS = [
-  { key: "free_open", label: "Free, open" },
-  { key: "free_registration", label: "Free, registration required" },
-  { key: "research_access", label: "Research access" },
+const AVAILABILITY = [
+  { key: "public", label: "Public" },
   { key: "commercial", label: "Commercial" },
 ];
 
@@ -112,7 +111,7 @@ const FILTER_IDS = [
   "filter-platform",
   "filter-status",
   "filter-environment",
-  "filter-cost",
+  "filter-availability",
   "filter-resolution",
   "filter-revisit",
 ];
@@ -169,19 +168,15 @@ function populateFilters(data) {
   populateSelect(document.getElementById("filter-platform"), PLATFORM_TYPES);
   populateSelect(document.getElementById("filter-status"), STATUSES);
   populateSelect(document.getElementById("filter-environment"), ENVIRONMENTS);
-  populateSelect(document.getElementById("filter-cost"), COST_TIERS);
+  populateSelect(document.getElementById("filter-availability"), AVAILABILITY);
   populateSelect(document.getElementById("filter-resolution"), RESOLUTION_TIERS);
   populateSelect(document.getElementById("filter-revisit"), REVISIT_BANDS);
 }
 
-// Products linked to a mission: a product lists the mission in its
-// source_missions array. (The mission's own `products` array is kept in
-// sync with this by the data entries, but joining off source_missions is
-// the more robust direction since it's the field that's required.)
-function productsForMission(mission) {
-  return allProducts.filter(
-    (p) => Array.isArray(p.source_missions) && p.source_missions.includes(mission.id)
-  );
+// Missions a product derives from, in source_missions order.
+function missionsForProduct(product) {
+  const ids = Array.isArray(product.source_missions) ? product.source_missions : [];
+  return ids.map((id) => allMissions.find((m) => m.id === id)).filter(Boolean);
 }
 
 function proxyLabel(key) {
@@ -207,17 +202,14 @@ function currentFilters() {
     platform: document.getElementById("filter-platform").value,
     status: document.getElementById("filter-status").value,
     environment: document.getElementById("filter-environment").value,
-    cost: document.getElementById("filter-cost").value,
+    availability: document.getElementById("filter-availability").value,
     resolution: document.getElementById("filter-resolution").value,
     revisit: document.getElementById("filter-revisit").value,
   };
 }
 
-function hasProductLevelFilter(filters) {
-  return Boolean(filters.proxy || filters.resolution || filters.revisit);
-}
-
-// True if this single product satisfies every active product-level filter.
+// True if this product satisfies every active product-level filter
+// (proxy, resolution, revisit, availability).
 function productMatchesFilters(product, filters) {
   if (filters.proxy && !(product.wildlife_proxies || []).includes(filters.proxy)) {
     return false;
@@ -231,10 +223,18 @@ function productMatchesFilters(product, filters) {
       return false;
     }
   }
+  if (filters.availability && product.availability !== filters.availability) {
+    return false;
+  }
   return true;
 }
 
-function missionMatchesFilters(mission, products, filters) {
+function hasMissionLevelFilter(filters) {
+  return Boolean(filters.platform || filters.status || filters.environment);
+}
+
+// True if a single mission satisfies every active mission-level filter.
+function missionMatchesFilters(mission, filters) {
   if (filters.platform && mission.platform_type !== filters.platform) {
     return false;
   }
@@ -244,14 +244,18 @@ function missionMatchesFilters(mission, products, filters) {
   if (filters.environment && !(mission.environment || []).includes(filters.environment)) {
     return false;
   }
-  if (filters.cost && mission.cost_tier !== filters.cost) {
+  return true;
+}
+
+function productRowMatchesFilters(product, missions, filters) {
+  if (!productMatchesFilters(product, filters)) {
     return false;
   }
-  // Product-level filters: at least one linked product must match ALL of
-  // them together. A mission with no linked products cannot match an
-  // active product-level filter.
-  if (hasProductLevelFilter(filters)) {
-    return products.some((p) => productMatchesFilters(p, filters));
+  // Mission-level filters: at least one source mission must match ALL of
+  // them together. A product with no resolvable source missions cannot
+  // match an active mission-level filter.
+  if (hasMissionLevelFilter(filters)) {
+    return missions.some((m) => missionMatchesFilters(m, filters));
   }
   return true;
 }
@@ -295,10 +299,6 @@ function renderReviewStatus(reviewStatus) {
   return `<span class="review-status"${title}>${escapeHtml(label)}</span>`;
 }
 
-function renderVerification(entry) {
-  return `<div class="verification">Review: ${renderReviewStatus(entry.review_status)} &middot; Last verified: ${escapeHtml(entry.last_verified || "unknown")}</div>`;
-}
-
 function renderMissionDates(mission) {
   const start = mission.start_date ? escapeHtml(mission.start_date) : "unknown";
   let end;
@@ -336,73 +336,91 @@ function renderProcessingLevel(product) {
   return `<strong>Processing level:</strong> ${providerLabel} (normalized: ${normalized})`;
 }
 
-function renderProductsCell(products) {
-  if (products.length === 0) {
-    return '<span class="no-products">No linked products</span>';
+// General mission context for a product row: name, platform, status, dates;
+// full summary tucked in a <details> since ecologists come here for the
+// product, not the mission.
+function renderMissionCell(missions) {
+  if (missions.length === 0) {
+    return '<span class="no-products">No linked mission</span>';
   }
-  const items = products
-    .map((p) => {
-      const status = escapeHtml(labelFor(PRODUCT_STATUSES, p.status));
-      const statusDate = p.status_date ? ` since ${escapeHtml(p.status_date)}` : "";
-      const proxies = (p.wildlife_proxies || []).map((k) => escapeHtml(proxyLabel(k))).join(", ");
-      const resolution = p.resolution ? escapeHtml(p.resolution.plain_text) : "";
-      const resolutionTier = p.resolution && p.resolution.tier
-        ? ` <span class="muted">(${escapeHtml(labelFor(RESOLUTION_TIERS, p.resolution.tier))})</span>`
-        : "";
-      const revisit = p.revisit ? escapeHtml(p.revisit.plain_text) : "";
-      const revisitBandLabel = p.revisit
-        ? ` <span class="muted">(${escapeHtml(labelFor(REVISIT_BANDS, revisitBand(p.revisit.value_days)))})</span>`
-        : "";
-      const formats = (p.formats || []).map(escapeHtml).join(", ") || "unknown";
-      const ready = p.ready_to_use
-        ? "Ready to use (a finished product you can load directly)"
-        : "Needs further processing before use";
-      const access = renderAccessLinks(p.access);
+  const items = missions
+    .map((m) => {
+      const platform = escapeHtml(labelFor(PLATFORM_TYPES, m.platform_type));
+      const status = escapeHtml(labelFor(STATUSES, m.status));
       return `<li>
-        <strong>${escapeHtml(p.name)}</strong> &mdash; ${status}${statusDate}
-        ${p.summary ? `<p class="product-summary">${escapeHtml(p.summary)}</p>` : ""}
-        <div class="product-detail"><strong>Wildlife proxies:</strong> ${proxies || "none listed"}</div>
-        <div class="product-detail">${renderProcessingLevel(p)}</div>
-        <div class="product-detail"><strong>Formats:</strong> ${formats} &middot; ${ready}</div>
-        <div class="product-detail"><strong>Resolution:</strong> ${resolution}${resolutionTier}</div>
-        <div class="product-detail"><strong>Revisit:</strong> ${revisit}${revisitBandLabel}</div>
-        <div class="product-detail">${renderCoverage(p.coverage, false)}</div>
-        ${access ? `<div class="product-access"><strong>Access:</strong> ${access}</div>` : ""}
-        <div class="product-detail">${renderSources(p.sources)}</div>
-        ${renderVerification(p)}
+        <div class="mission-name">${escapeHtml(m.name)}</div>
+        <div class="product-detail">${platform} &middot; ${status}</div>
+        ${renderMissionDates(m)}
+        ${m.summary ? `<details><summary>Mission summary</summary><p class="mission-summary">${escapeHtml(m.summary)}</p></details>` : ""}
       </li>`;
     })
     .join("");
-  return `<details><summary>${products.length} product${products.length === 1 ? "" : "s"}</summary><ul class="product-list">${items}</ul></details>`;
+  return `<ul class="product-list">${items}</ul>`;
 }
 
-function renderRow(mission, products) {
+// Each limitation links to the source (by source_id) it was taken from,
+// looked up in this product's own sources list.
+function renderLimitations(limitations, sources) {
+  const list = Array.isArray(limitations) ? limitations : [];
+  if (list.length === 0) {
+    return '<span class="muted">None documented</span>';
+  }
+  const sourceList = Array.isArray(sources) ? sources : [];
+  const items = list
+    .map((l) => {
+      const source = sourceList.find((s) => s.id === l.source_id);
+      const href = source ? safeUrl(source.url) : "";
+      const citation = source
+        ? href
+          ? ` <a href="${href}" target="_blank" rel="noopener">[${escapeHtml(source.title || source.url)}]</a>`
+          : ` [${escapeHtml(source.title || "")}]`
+        : "";
+      return `<li>${escapeHtml(l.description)}${citation}</li>`;
+    })
+    .join("");
+  return `<ul class="product-list">${items}</ul>`;
+}
+
+function renderRow(product, missions) {
   const tr = document.createElement("tr");
 
-  const proxies = (mission.wildlife_proxies || []).map((k) => escapeHtml(proxyLabel(k))).join(", ");
-  const environments = (mission.environment || [])
-    .map((e) => escapeHtml(labelFor(ENVIRONMENTS, e)))
-    .join(", ");
-  const access = renderAccessLinks(mission.access);
+  const proxies = (product.wildlife_proxies || []).map((k) => escapeHtml(proxyLabel(k))).join(", ");
+  const status = escapeHtml(labelFor(PRODUCT_STATUSES, product.status));
+  const statusDate = product.status_date ? ` since ${escapeHtml(product.status_date)}` : "";
+  const resolution = product.resolution ? escapeHtml(product.resolution.plain_text) : "";
+  const resolutionTier = product.resolution && product.resolution.tier
+    ? ` <span class="muted">(${escapeHtml(labelFor(RESOLUTION_TIERS, product.resolution.tier))})</span>`
+    : "";
+  const revisit = product.revisit ? escapeHtml(product.revisit.plain_text) : "";
+  const revisitBandLabel = product.revisit
+    ? ` <span class="muted">(${escapeHtml(labelFor(REVISIT_BANDS, revisitBand(product.revisit.value_days)))})</span>`
+    : "";
+  const formats = (product.formats || []).map(escapeHtml).join(", ") || "unknown";
+  const ready = product.ready_to_use
+    ? "Ready to use (a finished product you can load directly)"
+    : "Needs further processing before use";
+  const access = renderAccessLinks(product.access);
 
   tr.innerHTML = `
-    <td class="mission-cell">
-      <div class="mission-name">${escapeHtml(mission.name)}</div>
-      ${mission.summary ? `<p class="mission-summary">${escapeHtml(mission.summary)}</p>` : ""}
-      ${renderMissionDates(mission)}
-      <div class="mission-coverage">${renderCoverage(mission.coverage, true)}</div>
-      ${access ? `<div class="mission-access"><strong>Access:</strong> ${access}</div>` : ""}
+    <td class="product-cell">
+      <div class="mission-name">${escapeHtml(product.name)}</div>
+      ${status}${statusDate}
+      ${product.summary ? `<p class="product-summary">${escapeHtml(product.summary)}</p>` : ""}
+      <div class="product-detail">${renderProcessingLevel(product)}</div>
+      <div class="product-detail"><strong>Formats:</strong> ${formats} &middot; ${ready}</div>
     </td>
-    <td>${escapeHtml(labelFor(PLATFORM_TYPES, mission.platform_type))}</td>
-    <td>${escapeHtml(labelFor(STATUSES, mission.status))}</td>
-    <td>${environments}</td>
+    <td class="mission-cell">${renderMissionCell(missions)}</td>
     <td>${proxies}</td>
-    <td>${escapeHtml(labelFor(COST_TIERS, mission.cost_tier))}</td>
-    <td>${renderProductsCell(products)}</td>
+    <td>${resolution}${resolutionTier}</td>
+    <td>${revisit}${revisitBandLabel}</td>
+    <td>${renderCoverage(product.coverage, false)}</td>
+    <td>${escapeHtml(labelFor(AVAILABILITY, product.availability))}</td>
+    <td>${renderLimitations(product.limitations, product.sources)}</td>
     <td>
-      ${renderReviewStatus(mission.review_status)}
-      <div class="verification">Last verified: ${escapeHtml(mission.last_verified || "unknown")}</div>
-      ${renderSources(mission.sources)}
+      ${access ? `<div class="product-access"><strong>Access:</strong> ${access}</div>` : ""}
+      ${renderReviewStatus(product.review_status)}
+      <div class="verification">Last verified: ${escapeHtml(product.last_verified || "unknown")}</div>
+      ${renderSources(product.sources)}
     </td>
   `;
   return tr;
@@ -414,17 +432,17 @@ function render() {
   tbody.innerHTML = "";
 
   let visibleCount = 0;
-  for (const mission of allMissions) {
-    const products = productsForMission(mission);
-    if (!missionMatchesFilters(mission, products, filters)) {
+  for (const product of allProducts) {
+    const missions = missionsForProduct(product);
+    if (!productRowMatchesFilters(product, missions, filters)) {
       continue;
     }
-    tbody.appendChild(renderRow(mission, products));
+    tbody.appendChild(renderRow(product, missions));
     visibleCount += 1;
   }
 
   document.getElementById("result-count").textContent =
-    `Showing ${visibleCount} of ${allMissions.length} mission${allMissions.length === 1 ? "" : "s"}.`;
+    `Showing ${visibleCount} of ${allProducts.length} product${allProducts.length === 1 ? "" : "s"}.`;
   document.getElementById("no-results").hidden = visibleCount !== 0;
 }
 

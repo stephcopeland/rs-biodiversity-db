@@ -53,11 +53,16 @@ the source it came from. Gather facts covering (when available): provider
 name/type/country, platform type, operational status and dates, coverage
 (global/regional/tasking/campaign) and regions, environment (land/freshwater/
 marine), sensor type(s), what the sensor/product measures in the provider's
-own words, spatial resolution, revisit frequency, cost/access tier, access
-portals and methods, data formats, the provider's own processing-level label,
-and any documented or published examples of ecological/wildlife use. If the
-target is a product (not a mission), also record which mission(s) it derives
-from and its release/status date.
+own words, spatial resolution, revisit frequency, whether access is public
+(free, including registration-gated) or commercial, access portals and
+methods, data formats, the provider's own processing-level label, and any
+documented or published examples of ecological/wildlife use. If the target
+is a product (not a mission), also record which mission(s) it derives from,
+its release/status date, and its documented **limitations** — known
+geolocation/accuracy errors, saturation, terrain or slope effects, cloud or
+atmospheric interference, quality filtering the data needs before use, or
+other biases — citing the source for each, preferring peer-reviewed
+literature and official user guides/ATBDs per the source hierarchy above.
 
 ## Output
 

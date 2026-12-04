@@ -46,6 +46,18 @@ coverage:
   regions:
     - land areas between approximately 51.6°N and 51.6°S
 ready_to_use: false
+availability: public
+limitations:
+  - description: >-
+      A footprint's recorded location can be off from where the laser
+      actually hit the ground by anywhere from about 3 m to over 60 m, with
+      larger errors on steep or rugged terrain and during lower-quality
+      orbits. That blur can place a height measurement in the wrong patch
+      of forest, especially where the canopy height changes quickly over
+      short distances. Correct or filter footprints against a terrain model
+      before matching them to field plots or other spatial data, rather
+      than using the recorded coordinates as-is.
+    source_id: src-xu-2023
 access:
   - portal: NASA Earthdata / LP DAAC (GEDI02_A V002)
     url: https://www.earthdata.nasa.gov/data/catalog/lpcloud-gedi02-a-002
@@ -66,6 +78,10 @@ sources:
     url: https://doi.org/10.3389/frsen.2023.1196554
     title: "Evaluating GEDI data fusions for continuous characterizations of forest wildlife habitat"
     accessed: "2026-12-03"
+  - id: src-xu-2023
+    url: https://doi.org/10.3390/rs15030776
+    title: "Xu et al. 2023, Horizontal Geolocation Error Evaluation and Correction on Full-Waveform LiDAR Footprints via Waveform Matching, Remote Sensing 15(3):776"
+    accessed: "2026-12-04"
 last_verified: "2026-12-03"
 verified_by: claude-code-add-mission-pilot
 review_status: agent-verified

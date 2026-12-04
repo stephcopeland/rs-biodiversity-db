@@ -83,6 +83,16 @@ side as the bar every rewritten sentence should clear.
     plain language ("exact resolution not confirmed by the provider") rather
     than guessing a number to make the sentence read better.
 
+11. **Write `limitations[].description` as what it means for an analysis,
+    and what to do about it** — not just the raw error figure.
+    - Jargon: "Footprint geolocation error: 1-sigma ~10 m (up to several
+      tens of meters on steep terrain), per Xu et al. 2023."
+    - Plain: "A footprint's recorded location can be off from where the
+      laser actually hit the ground by several meters, more on steep
+      terrain. Correct or filter footprints against a terrain model before
+      matching them to field plots or other spatial data, rather than
+      trusting the recorded coordinates directly."
+
 ## Wildlife proxies: what evidence qualifies an entry for each tag
 
 A mission or product should only carry a `wildlife_proxies` key if the

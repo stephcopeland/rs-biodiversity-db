@@ -138,9 +138,14 @@ footer {
   margin-top: 2rem;
 }
 
-.mission-cell {
+.product-cell {
   min-width: 18rem;
   max-width: 30rem;
+}
+
+.mission-cell {
+  min-width: 14rem;
+  max-width: 22rem;
 }
 
 .mission-name {

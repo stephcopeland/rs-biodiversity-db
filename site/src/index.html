@@ -10,7 +10,7 @@
   <header>
     <h1>Remote Sensing for Wildlife &amp; Biodiversity</h1>
     <p class="subtitle">
-      Browse satellite, airborne, and drone missions and their data products,
+      Browse data products from satellite, airborne, and drone missions,
       organized around the wildlife question they help answer. Use the filters
       below to narrow the list.
     </p>
@@ -47,8 +47,8 @@
       </div>
 
       <div class="filter-field">
-        <label for="filter-cost">Cost tier</label>
-        <select id="filter-cost">
+        <label for="filter-availability">Availability</label>
+        <select id="filter-availability">
           <option value="">All</option>
         </select>
       </div>
@@ -72,12 +72,6 @@
       </div>
     </section>
 
-    <p class="filter-note">
-      Wildlife proxy, resolution, and revisit filters match individual data
-      products: a mission is listed only if at least one of its products
-      matches all of those filters together.
-    </p>
-
     <p id="load-error" role="alert" hidden></p>
 
     <p id="result-count"></p>
@@ -85,21 +79,22 @@
     <table id="results">
       <thead>
         <tr>
-          <th>Mission (summary, dates, coverage)</th>
-          <th>Platform</th>
-          <th>Status</th>
-          <th>Environment</th>
+          <th>Product</th>
+          <th>Mission</th>
           <th>Wildlife proxies</th>
-          <th>Cost tier</th>
-          <th>Products</th>
-          <th>Sources &amp; review</th>
+          <th>Resolution</th>
+          <th>Revisit</th>
+          <th>Coverage</th>
+          <th>Availability</th>
+          <th>Limitations</th>
+          <th>Access, sources &amp; review</th>
         </tr>
       </thead>
       <tbody>
       </tbody>
     </table>
 
-    <p id="no-results" hidden>No missions match the current filters.</p>
+    <p id="no-results" hidden>No products match the current filters.</p>
   </main>
 
   <footer>

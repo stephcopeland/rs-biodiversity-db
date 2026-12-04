@@ -24,6 +24,8 @@ coverage:
   regions:
     - global
 ready_to_use: true
+availability: public
+limitations: []
 access:
   - portal: Test Portal
     url: https://example.org/test-decom-product

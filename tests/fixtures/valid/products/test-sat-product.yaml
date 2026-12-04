@@ -24,6 +24,10 @@ coverage:
   regions:
     - global
 ready_to_use: true
+availability: public
+limitations:
+  - description: Test limitation for fixture purposes.
+    source_id: src-1
 access:
   - portal: Test Portal
     url: https://example.org/test-sat-product

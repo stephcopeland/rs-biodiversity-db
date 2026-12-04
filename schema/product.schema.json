@@ -20,6 +20,8 @@
     "revisit",
     "coverage",
     "ready_to_use",
+    "availability",
+    "limitations",
     "access",
     "sources",
     "last_verified",
@@ -121,6 +123,25 @@
     },
     "ready_to_use": {
       "type": "boolean"
+    },
+    "availability": {
+      "type": "string",
+      "enum": ["public", "commercial"]
+    },
+    "limitations": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["description", "source_id"],
+        "properties": {
+          "description": {
+            "type": "string"
+          },
+          "source_id": {
+            "type": "string"
+          }
+        }
+      }
     },
     "access": {
       "type": "array",

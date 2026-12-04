@@ -81,12 +81,39 @@ def _flatten_record(record: dict) -> dict:
     return row
 
 
+def _add_mission_info_columns(product_row: dict, source_missions: list[dict]) -> None:
+    """Add mission_names/mission_platform_types/mission_statuses to a flattened product row.
+
+    Ecologists browse by product first; these columns carry just enough
+    mission context (joined with "; " the same way other list fields are)
+    without requiring a separate lookup into the missions sheet.
+    """
+    product_row["mission_names"] = LIST_SEPARATOR.join(m.get("name", "") for m in source_missions)
+    product_row["mission_platform_types"] = LIST_SEPARATOR.join(
+        m.get("platform_type", "") for m in source_missions
+    )
+    product_row["mission_statuses"] = LIST_SEPARATOR.join(
+        m.get("status", "") for m in source_missions
+    )
+
+
 def build_dataframes(
     missions: list[dict], products: list[dict]
 ) -> tuple[pd.DataFrame, pd.DataFrame]:
     """Convert loaded mission/product dicts into flat pandas DataFrames."""
+    missions_by_id = {m["id"]: m for m in missions}
     missions_df = pd.DataFrame([_flatten_record(m) for m in missions])
-    products_df = pd.DataFrame([_flatten_record(p) for p in products])
+
+    product_rows = []
+    for p in products:
+        row = _flatten_record(p)
+        source_missions = [
+            missions_by_id[mid] for mid in (p.get("source_missions") or []) if mid in missions_by_id
+        ]
+        _add_mission_info_columns(row, source_missions)
+        product_rows.append(row)
+    products_df = pd.DataFrame(product_rows)
+
     return missions_df, products_df
 
 
@@ -99,8 +126,8 @@ def write_exports(missions_df: pd.DataFrame, products_df: pd.DataFrame, out_dir:
     products_df.to_csv(out_dir / "products.csv", index=False)
 
     with pd.ExcelWriter(out_dir / "rs_biodiversity_db.xlsx") as writer:
-        missions_df.to_excel(writer, sheet_name="Missions", index=False)
         products_df.to_excel(writer, sheet_name="Products", index=False)
+        missions_df.to_excel(writer, sheet_name="Missions", index=False)
 
 
 def main() -> None:

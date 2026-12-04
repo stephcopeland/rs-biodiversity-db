@@ -53,11 +53,12 @@ just re-confirmed by habit. Then
 Before running the verify step (step 4), incorporate the re-gathered facts
 (`work/$ARGUMENTS/facts.md`) into the existing draft yourself, following
 `agent/prompts/extract.md`'s mapping rules: update `status`, `products`,
-`normalized_level`/`provider_level_label`, `access`, `cost_tier`, and any
-other field directly where the re-gathered facts confirm a change, the same
-way `extract.md` would map facts onto fields for a brand-new entry. This is
-a plain field edit, not `verify.md`'s job — `verify.md` itself never writes
-to field values. Write the result to `work/$ARGUMENTS/draft.yaml`, then
+`normalized_level`/`provider_level_label`, `access`, and (on each product)
+`availability`/`limitations`, and any other field directly where the
+re-gathered facts confirm a change, the same way `extract.md` would map
+facts onto fields for a brand-new entry. This is a plain field edit, not
+`verify.md`'s job — `verify.md` itself never writes to field values. Write
+the result to `work/$ARGUMENTS/draft.yaml`, then
 `python scripts/batch_state.py mark "$ARGUMENTS" extracted --id $ARGUMENTS`.
 
 Apply `agent/prompts/translate.md`/`agent/style-guide.md` to any rewritten
@@ -76,9 +77,9 @@ your own reading of the sources; invoking `rs-verifier` always starts a
 fresh instance with no access to this conversation, giving the independent
 pass with fresh eyes the design requires. Tell it to check every field,
 including `status`, `products`, `normalized_level`/`provider_level_label`,
-`access`, and `cost_tier`. Give it nothing beyond the two file paths — not
-the re-gather notes, the old version of the entry, or a summary of what
-changed.
+`access`, and (on each product) `availability`/`limitations`. Give it
+nothing beyond the two file paths — not the re-gather notes, the old
+version of the entry, or a summary of what changed.
 
 As `verify.md` specifies, the verify subagent **never edits field values**;
 it only flags, for human attention, any claim the sources no longer clearly

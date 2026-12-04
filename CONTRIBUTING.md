@@ -165,8 +165,9 @@ asks you for the id first.
 
 This re-reads the current entry (and every product it links to), re-gathers
 facts from its existing sources plus anything new, updates fields like
-`status`, `products`, processing level, `access`, and `cost_tier` where the
-new facts confirm a change, re-verifies every field against sources, bumps
+`status`, `products`, processing level, `access`, and (on each product)
+`availability`/`limitations` where the new facts confirm a change,
+re-verifies every field against sources, bumps
 `last_verified`/`verified_by`, and validates — the same escape hatch as
 `/add-mission` applies if validation can't pass without fabricating data.
 It then opens a PR with a diff summary: which fields changed and why, citing

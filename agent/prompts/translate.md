@@ -24,6 +24,7 @@ field as extract.md wrote it:
 - `example_uses[].description` (mission) — rewrite per style-guide rule 6.
 - `resolution.plain_text` (product) — rewrite per style-guide rule 4.
 - `revisit.plain_text` (product) — rewrite per style-guide rule 5.
+- `limitations[].description` (product) — rewrite per style-guide rule 11.
 
 For each field, read the style guide's matching rule and example before
 rewriting, and check the result against rules 7 (no unexplained acronyms), 9

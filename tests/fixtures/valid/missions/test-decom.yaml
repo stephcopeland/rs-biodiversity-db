@@ -23,7 +23,6 @@ measurement_categories:
   - land_cover
 wildlife_proxies:
   - land_cover_change
-cost_tier: free_open
 access:
   - portal: Test Portal
     url: https://example.org/test-decom

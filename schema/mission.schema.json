@@ -17,7 +17,6 @@
     "sensor_types",
     "measurement_categories",
     "wildlife_proxies",
-    "cost_tier",
     "access",
     "sources",
     "last_verified",
@@ -144,10 +143,6 @@
           }
         }
       }
-    },
-    "cost_tier": {
-      "type": "string",
-      "enum": ["free_open", "free_registration", "research_access", "commercial"]
     },
     "access": {
       "type": "array",

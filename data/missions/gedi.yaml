@@ -59,7 +59,6 @@ example_uses:
       habitat." Frontiers in Remote Sensing, 4.
       https://doi.org/10.3389/frsen.2023.1196554
     source_id: src-vogeler-2023
-cost_tier: free_open
 access:
   - portal: NASA Earthdata Search / LP DAAC (GEDI01_B, GEDI02_A, GEDI02_B)
     url: https://www.earthdata.nasa.gov/data/catalog/lpcloud-gedi02-a-002

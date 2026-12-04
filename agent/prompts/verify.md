@@ -21,8 +21,9 @@ anything the earlier steps claimed about it.
 For every field in the draft that is backed by that source (check each
 source against every fact it is cited for, across `providers`, dates,
 `status`, `coverage`, `sensor_types`, `measurement_categories`,
-`wildlife_proxies`, `resolution`, `revisit`, `cost_tier`, `access`,
-`provider_level_label`/`normalized_level`, `example_uses`, and any other
+`wildlife_proxies`, `resolution`, `revisit`, `availability`, `access`,
+`provider_level_label`/`normalized_level`, `example_uses`, `limitations`,
+and any other
 field citing that source):
 
 1. **Confirm** the source still states what the draft claims. If it matches,

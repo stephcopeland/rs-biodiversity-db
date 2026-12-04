@@ -36,6 +36,7 @@ def test_valid_fixtures_pass():
         ("planned-no-confidence.yaml", False, "date_confidence"),
         ("decommissioned-no-end-date.yaml", False, "end_date"),
         ("bad-source-id.yaml", False, "src-does-not-exist"),
+        ("bad-limitation-source-id.yaml", True, "src-does-not-exist"),
     ],
 )
 def test_each_invalid_fixture_is_rejected(fixture_name, is_product, expected_substring, tmp_path):

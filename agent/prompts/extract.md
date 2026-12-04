@@ -36,8 +36,7 @@ paragraph; `translate.md` will polish it), `sensor_types`,
 `measurement_categories`, `wildlife_proxies` (all three are arrays of keys —
 see vocabulary rules below), `example_uses` (array of
 `{description, citation, source_id}`, if the gathered facts include any
-documented use), `cost_tier` (`free_open`, `free_registration`,
-`research_access`, `commercial`), `access` (array of
+documented use), `access` (array of
 `{portal, url, method}` — `method` is one of `web_download`, `api`, `gee`,
 `planetary_computer`, `cloud_bucket`, `other`), `products` (array of product
 ids, if known — leave empty if none exist yet), `sources` (array of
@@ -61,8 +60,15 @@ number or `null`; `tier` is one of `sub_meter`, `meter_to_ten`,
 (`{value_days, plain_text}` — `value_days` is a number or `null`), `coverage`
 (`{type, regions}`), `ready_to_use` (boolean — true only if the data can be
 used directly without further processing, e.g. an analysis-ready composite),
-`access`, `sources`, `last_verified`, `verified_by`. Do **not** set
-`review_status` — see "Review status" below.
+`availability` (`public` for free data, including registration-gated access;
+`commercial` otherwise), `limitations` (array of `{description, source_id}`
+— one entry per documented limitation the gathered facts support, e.g.
+geolocation error, saturation, terrain effects, required quality filtering;
+`source_id` must name an id in this entry's own `sources` list; use an empty
+array `[]`, with a line in `notes`, if the gathered facts document none —
+never invent a limitation to fill the field), `access`, `sources`,
+`last_verified`, `verified_by`. Do **not** set `review_status` — see "Review
+status" below.
 
 ### Controlled vocabulary (`schema/vocab.yaml`)
 

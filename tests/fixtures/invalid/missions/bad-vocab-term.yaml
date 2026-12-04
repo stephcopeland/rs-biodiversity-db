@@ -21,7 +21,6 @@ measurement_categories:
   - vegetation_greenness
 wildlife_proxies:
   - not_a_real_proxy
-cost_tier: free_open
 access:
   - portal: Test Portal
     url: https://example.org/test-sat

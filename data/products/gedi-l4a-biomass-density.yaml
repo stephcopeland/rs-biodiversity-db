@@ -46,6 +46,18 @@ coverage:
   regions:
     - land areas between approximately 51.6°N and 51.6°S
 ready_to_use: false
+availability: public
+limitations:
+  - description: >-
+      Each footprint's recorded location can be off from its true position
+      on the ground by anywhere from about 3 m to over 60 m, with bigger
+      errors on steep or rugged terrain and during lower-quality orbits.
+      Because biomass is estimated per footprint, this geolocation blur can
+      mismatch a footprint with the wrong patch of forest. Correct or filter
+      footprints against a terrain model before pairing them with field
+      plots or other spatial data, rather than using the recorded
+      coordinates as-is.
+    source_id: src-xu-2023
 access:
   - portal: ORNL DAAC (GEDI04_A, Version 3)
     url: https://daac.ornl.gov/GEDI/guides/GEDI_L4A_AGB_Density_V3.html
@@ -62,6 +74,10 @@ sources:
     url: https://developers.google.com/earth-engine/datasets/catalog/LARSE_GEDI_GEDI04_A_002
     title: "GEDI L4A Aboveground Biomass Density, Version 2.1 | Earth Engine Data Catalog"
     accessed: "2026-12-03"
+  - id: src-xu-2023
+    url: https://doi.org/10.3390/rs15030776
+    title: "Xu et al. 2023, Horizontal Geolocation Error Evaluation and Correction on Full-Waveform LiDAR Footprints via Waveform Matching, Remote Sensing 15(3):776"
+    accessed: "2026-12-04"
 last_verified: "2026-12-03"
 verified_by: claude-code-add-mission-pilot
 review_status: agent-verified

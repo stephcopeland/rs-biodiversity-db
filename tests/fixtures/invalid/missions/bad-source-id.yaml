@@ -25,7 +25,6 @@ example_uses:
   - description: A documented use whose source_id points at nothing in sources.
     citation: null
     source_id: src-does-not-exist
-cost_tier: free_open
 access:
   - portal: Test Portal
     url: https://example.org/test-sat

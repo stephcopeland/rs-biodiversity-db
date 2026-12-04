@@ -15,9 +15,10 @@ sensor, airborne program, drone program, or data product, describing what it
 can tell an ecologist — including the proxies wildlife researchers care
 about (habitat structure, environmental conditions, human disturbance, and
 connectivity) — alongside the practical details: dates, coverage, revisit
-interval, spatial resolution, how to access it, file format, cost, and how
-far processed the data is. Every entry links back to its sources and records
-when it was last checked.
+interval, spatial resolution, how to access it, file format, whether it's
+free/public or commercial, known limitations (e.g. geolocation error that
+needs correcting), and how far processed the data is. Every entry links back
+to its sources and records when it was last checked.
 
 A companion research agent, built as a set of [Claude
 Code](https://docs.claude.com/en/docs/claude-code) commands, helps
