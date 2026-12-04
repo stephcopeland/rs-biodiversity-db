@@ -181,12 +181,6 @@ footer {
   font-size: 0.85rem;
 }
 
-.filter-note {
-  color: var(--muted-color);
-  font-size: 0.9rem;
-  margin: 0.5rem 0 0 0;
-}
-
 #load-error {
   border: 1px solid #b00020;
   color: #b00020;
